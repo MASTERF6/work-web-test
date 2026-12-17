@@ -50,6 +50,88 @@ const blob=new Blob(["\uFEFF"+lines],{type:"text/csv;charset=utf-8"}),url=URL.cr
 a.href=url;a.download="nova-open-actions-"+new Date().toISOString().slice(0,10)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(rows.length+" open actions exported.")
 }
 function loadState(){try{return{projects:[],entries:[],team:[],readNotifications:[],...(JSON.parse(localStorage.getItem(KEY))||{})}}catch{return{projects:[],entries:[],team:[],readNotifications:[]}}}
+
+let supabaseClient=null,novaUserId=null,novaCloudReady=false;
+function setConnection(message,connected=false){
+ const label=$("connection-label"),banner=$("preview-banner");
+ if(label)label.textContent=connected?"Cloud connected":"Connection issue";
+ if(banner){banner.classList.remove("hidden");banner.innerHTML=connected
+  ?'<b>NOVA shared workspace</b><span>Live cloud data · Anyone with the link can view · You can edit and delete only records you created.</span>'
+  :'<b>Local preview mode</b><span>'+esc(message||"Supabase is unavailable. Changes are saved only in this browser until the connection is restored.")+'</span>';}
+}
+function ownProject(p){return !!(novaUserId&&p&&p.ownerId===novaUserId)}
+function ownEntry(e){return !!(novaUserId&&e&&e.ownerId===novaUserId)}
+function ownReport(g){return !!(g&&g.items.length&&g.items.every(ownEntry))}
+async function connectNOVA(){
+ try{
+  if(!window.supabase?.createClient)throw new Error("Supabase client library did not load.");
+  const cfg=window.SUPABASE_CONFIG;if(!cfg?.url||!cfg?.anonKey)throw new Error("Supabase configuration is missing.");
+  supabaseClient=window.supabase.createClient(cfg.url,cfg.anonKey);
+  let sr=await supabaseClient.auth.getSession();if(sr.error)throw sr.error;
+  if(!sr.data.session){const signed=await supabaseClient.auth.signInAnonymously();if(signed.error)throw signed.error;}
+  const auth=await supabaseClient.auth.getUser();if(auth.error||!auth.data.user)throw auth.error||new Error("Anonymous identity could not be created.");
+  novaUserId=auth.data.user.id;await refreshCloudState(true);novaCloudReady=true;setConnection("",true);
+ }catch(err){console.error("NOVA cloud connection:",err);novaCloudReady=false;setConnection(err.message||"Could not connect to Supabase.");}
+}
+async function refreshCloudState(allowImport=false){
+ if(!supabaseClient||!novaUserId)return;
+ const [pr,up]=await Promise.all([
+  supabaseClient.from("projects").select("id,owner_id,data,created_at,updated_at").order("created_at",{ascending:false}),
+  supabaseClient.from("project_updates").select("id,project_id,owner_id,data,created_at").order("created_at",{ascending:false})
+ ]);
+ if(pr.error)throw pr.error;if(up.error)throw up.error;
+ const mapP=rows=>(rows||[]).map(r=>({...((r.data&&typeof r.data==="object")?r.data:{}),id:r.id,ownerId:r.owner_id,createdAt:r.data?.createdAt||r.created_at}));
+ const mapE=rows=>(rows||[]).map(r=>({...((r.data&&typeof r.data==="object")?r.data:{}),id:r.id,projectId:r.project_id,ownerId:r.owner_id,createdAt:r.data?.createdAt||r.created_at}));
+ let cp=mapP(pr.data),ce=mapE(up.data);
+ const mp=(state.projects||[]).filter(p=>!cp.some(x=>x.id===p.id)),me=(state.entries||[]).filter(e=>!ce.some(x=>x.id===e.id));
+ if(allowImport&&(mp.length||me.length)&&confirm("This browser has "+mp.length+" local projects and "+me.length+" update items not in the shared workspace. Import them as your own records? Existing shared records will not be replaced. Local file attachments must be uploaded again.")){
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const vp=mp.filter(p=>uuid.test(p.id));if(vp.length!==mp.length)toast("Some older local projects with invalid IDs were skipped.");
+  if(vp.length){const x=await supabaseClient.from("projects").insert(vp.map(p=>({id:p.id,owner_id:novaUserId,data:p})));if(x.error)throw x.error;}
+  const pids=new Set([...cp,...vp].map(p=>p.id)),ve=me.filter(e=>pids.has(e.projectId)&&uuid.test(e.id));
+  if(ve.length){const x=await supabaseClient.from("project_updates").insert(ve.map(e=>({id:e.id,project_id:e.projectId,owner_id:novaUserId,data:{...e,ownerId:novaUserId}})));if(x.error)throw x.error;}
+  const [p2,u2]=await Promise.all([
+   supabaseClient.from("projects").select("id,owner_id,data,created_at,updated_at").order("created_at",{ascending:false}),
+   supabaseClient.from("project_updates").select("id,project_id,owner_id,data,created_at").order("created_at",{ascending:false})
+  ]);if(p2.error)throw p2.error;if(u2.error)throw u2.error;cp=mapP(p2.data);ce=mapE(u2.data);
+ }
+ state={...state,projects:cp,entries:ce};saveState();renderAll();
+}
+async function cloudSaveProject(row,isNew){
+ if(!novaCloudReady)throw new Error("Cloud is not connected.");
+ if(isNew){const {error}=await supabaseClient.from("projects").insert({id:row.id,owner_id:novaUserId,data:row});if(error)throw error;}
+ else{if(!ownProject(state.projects.find(p=>p.id===row.id)))throw new Error("You can edit only projects you created.");
+  const {data,error}=await supabaseClient.from("projects").update({data:row,updated_at:new Date().toISOString()}).eq("id",row.id).eq("owner_id",novaUserId).select("id");
+  if(error)throw error;if(!data?.length)throw new Error("Project not found or you are not its owner.");}
+}
+async function cloudDeleteFiles(items){
+ const paths=[...new Set(items.map(e=>e.attachmentPath).filter(Boolean))];
+ if(paths.length){const {error}=await supabaseClient.storage.from("one-pagers").remove(paths);if(error)console.warn("File cleanup:",error.message);}
+}
+async function cloudDeleteProject(projectId){
+ const foreign=await supabaseClient.from("project_updates").select("id").eq("project_id",projectId).neq("owner_id",novaUserId).limit(1);
+ if(foreign.error)throw foreign.error;if(foreign.data?.length)throw new Error("This project contains One Pager updates created by other people. It cannot be deleted.");
+ const mine=state.entries.filter(e=>e.projectId===projectId&&ownEntry(e));await cloudDeleteFiles(mine);
+ const du=await supabaseClient.from("project_updates").delete().eq("project_id",projectId).eq("owner_id",novaUserId);if(du.error)throw du.error;
+ const dp=await supabaseClient.from("projects").delete().eq("id",projectId).eq("owner_id",novaUserId);if(dp.error)throw dp.error;
+}
+async function cloudSaveReport(records,previous,file){
+ if(!novaCloudReady)throw new Error("Cloud is not connected.");
+ let path=previous?.latest?.attachmentPath||"",url=previous?.latest?.attachmentUrl||"";
+ if(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120)||"one-pager";path=novaUserId+"/"+records[0].reportId+"/"+safe;
+  const {error}=await supabaseClient.storage.from("one-pagers").upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});if(error)throw error;
+  url=supabaseClient.storage.from("one-pagers").getPublicUrl(path).data.publicUrl;}
+ const saved=records.map(e=>({...e,ownerId:novaUserId,attachmentPath:path,attachmentUrl:url}));
+ const ins=await supabaseClient.from("project_updates").insert(saved.map(e=>({id:e.id,project_id:e.projectId,owner_id:novaUserId,data:e})));if(ins.error)throw ins.error;
+ if(previous){const ids=previous.items.filter(ownEntry).map(e=>e.id);if(ids.length){const del=await supabaseClient.from("project_updates").delete().eq("owner_id",novaUserId).in("id",ids);if(del.error)throw del.error;}}
+ return saved;
+}
+async function cloudDeleteReport(group){
+ if(!ownReport(group))throw new Error("You can delete only One Pager reports you created.");
+ await cloudDeleteFiles(group.items);
+ const {error}=await supabaseClient.from("project_updates").delete().eq("owner_id",novaUserId).in("id",group.items.map(e=>e.id));if(error)throw error;
+}
+
 function saveState(){
 try{localStorage.setItem(KEY,JSON.stringify(state));$("last-update").textContent=new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});return true}
 catch(err){console.error(err);toast("Browser storage is full or unavailable. Export a backup and remove unused data.");return false}
