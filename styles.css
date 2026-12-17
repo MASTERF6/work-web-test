@@ -11,3 +11,17 @@
 .timeline-bar b{display:block;height:100%;background:#18a56b;border-radius:5px}
 .timeline-bar.delayed{background:#f9df9c}.timeline-bar.delayed b{background:#e6a51a}
 .timeline-note{grid-column:span 12;color:#8b9bb0;font-size:8px;padding-left:8px}
+
+/* DMAIC phase overview */
+.phase-panel #phase-list{display:grid;gap:3px}
+.phase-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:5px 0 12px}
+.phase-overview>span{display:grid;gap:3px;padding:9px 8px;background:#f5f8fc;border:1px solid #e9eff6;border-radius:8px;min-width:0}
+.phase-overview strong{font:800 15px Manrope;color:#1d426d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phase-overview small{font-size:8px;color:#8495a9}
+.phase-panel .phase-row{width:100%;grid-template-columns:24px minmax(54px,.8fr) minmax(45px,1fr) 22px 29px;border:0;background:transparent;text-align:left;padding:2px 4px;border-radius:7px;cursor:pointer;transition:background .16s ease;margin:2px 0}
+.phase-panel .phase-row:hover,.phase-panel .phase-row:focus-visible{background:#f1f6fc;outline:2px solid #d8e8fa;outline-offset:1px}
+.phase-panel .phase-row.is-empty{opacity:.58}
+.phase-panel .phase-row .phase-track{height:7px}
+.phase-panel .phase-row .phase-count{font-size:12px}
+.phase-panel .phase-footnote{font-size:8px;color:#91a0b2;margin:8px 3px 0}
+@media(max-width:760px){.phase-overview>span{padding:8px 6px}.phase-panel .phase-row{grid-template-columns:22px minmax(48px,.8fr) minmax(35px,1fr) 19px 26px;gap:5px}.phase-panel .phase-name{font-size:9px}}
