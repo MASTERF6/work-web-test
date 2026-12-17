@@ -32,6 +32,7 @@ Never place a Supabase service_role key in this repository or browser code.
 1. Enable **Authentication → Sign-in / Providers → Anonymous Sign-Ins**.
 2. Run `supabase/secure-workspace.sql` if setting up the database from scratch.
 3. Run `supabase/public-anonymous-ownership.sql` to apply public-link ownership policies.
+4. Do not run `supabase/public-owner-access.sql` for this setup; it is an older alternative policy script and conflicts with the active private-bucket setup.
 4. Keep only the publishable/anon key in `supabase-config.js`. Never expose a service_role key.
 
 Workspace membership tables remain available for a future managed-workspace mode, but the current public-link app does not require manual user creation or workspace membership.
