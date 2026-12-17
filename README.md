@@ -41,3 +41,22 @@ Additional behavior: any visitor may add their own One Pager update items to an 
 
 
 Last updated: public-link cloud sync, required database title mapping, private One Pager signed URLs, and anonymous-mode approval limitations.
+
+
+## NOVA enhancements
+
+The current frontend enhancement layer adds:
+
+- Global search across projects and One Pager reports.
+- Shared Activity Log (requires the migration below).
+- Deadline, overdue, delayed-project, and recent-activity notifications.
+- Project health indicators, archive/restore, and comparison of up to four projects.
+- Light/dark theme preference stored in the current browser.
+- Export Center for project, update, action, and weekly-report CSV files, plus calendar (.ics) and print/PDF output.
+- Existing local JSON backup/restore remains available under Settings.
+
+### Enable shared Activity Log
+
+Run `supabase/nova-enhancements.sql` once in the Supabase SQL Editor. Until this migration is applied, Activity Log events are retained locally in the current browser and cloud Activity Log synchronization remains unavailable. After running the migration, refresh NOVA to enable shared history.
+
+Project archive state is stored with the project record. Theme and notification read state are browser-specific preferences. CSV and calendar exports do not include One Pager attachments; use Settings → Export data backup for the workspace JSON backup.
