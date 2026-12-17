@@ -83,8 +83,10 @@ async function refreshCloudState(allowImport=false){
  const mapP=rows=>(rows||[]).map(r=>({...((r.data&&typeof r.data==="object")?r.data:{}),id:r.id,ownerId:r.owner_id,createdAt:r.data?.createdAt||r.created_at}));
  const mapE=rows=>(rows||[]).map(r=>({...((r.data&&typeof r.data==="object")?r.data:{}),id:r.id,projectId:r.project_id,ownerId:r.owner_id,createdAt:r.data?.createdAt||r.created_at}));
  let cp=mapP(pr.data),ce=mapE(up.data);
- const mp=(state.projects||[]).filter(p=>!cp.some(x=>x.id===p.id)),me=(state.entries||[]).filter(e=>!ce.some(x=>x.id===e.id));
- if(allowImport&&(mp.length||me.length)&&confirm("This browser has "+mp.length+" local projects and "+me.length+" update items not in the shared workspace. Import them as your own records? Existing shared records will not be replaced. Local file attachments must be uploaded again.")){
+ const mp=(state.projects||[]).filter(p=>(!p.ownerId||p.ownerId===novaUserId)&&!cp.some(x=>x.id===p.id)),me=(state.entries||[]).filter(e=>(!e.ownerId||e.ownerId===novaUserId)&&!ce.some(x=>x.id===e.id));
+ const shouldImport=allowImport&&(mp.length||me.length)&&confirm("This browser has "+mp.length+" local projects and "+me.length+" update items not in the shared workspace. Import them as your own records? Existing shared records will not be replaced. Local file attachments must be uploaded again.");
+ if(allowImport&&(mp.length||me.length)&&!shouldImport&&confirm("Download a backup of the local preview data before switching to the shared workspace?"))exportPreviewBackup();
+ if(shouldImport){
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const vp=mp.filter(p=>uuid.test(p.id));if(vp.length!==mp.length)toast("Some older local projects with invalid IDs were skipped.");
   if(vp.length){const x=await supabaseClient.from("projects").insert(vp.map(p=>({id:p.id,owner_id:novaUserId,data:p})));if(x.error)throw x.error;}
