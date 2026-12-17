@@ -352,11 +352,17 @@ $("notify-list").innerHTML=notes.map(n=>'<div class="notification-card"><b>'+esc
 if($("cal-grid")){
 const y=calDate.getFullYear(),m=calDate.getMonth(),first=new Date(y,m,1),off=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
 $("cal-month").textContent=first.toLocaleDateString("en",{month:"long",year:"numeric"});
+const projectEvents=ps.filter(p=>p.endDate&&!p.archived&&p.status!=="Completed").map(p=>({date:p.endDate,type:"project",title:p.title||p.code||"Project target",project:p.title||p.code||"Project"}));
+const actionEvents=entries.filter(e=>e.neededFrom&&(e.status||"Open")!=="Closed").map(e=>{const p=ps.find(x=>x.id===e.projectId);return{date:e.neededFrom,type:"action",title:e.summary||"Action deadline",project:p?.title||"Project"};});
+const events=[...projectEvents,...actionEvents];
 let out=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(x=>'<div class="calendar-weekday">'+x+'</div>').join("");
 for(let i=0;i<off;i++)out+='<div class="calendar-day muted"></div>';
-for(let d=1;d<=days;d++){const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),items=ps.filter(p=>p.endDate===key);out+='<div class="calendar-day"><b>'+d+'</b>'+items.map(p=>'<span class="calendar-event project">'+esc(p.title)+'</span>').join("")+'</div>';}
+for(let d=1;d<=days;d++){
+ const key=y+"-"+String(m+1).padStart(2,"0")+"-"+String(d).padStart(2,"0"),items=events.filter(e=>e.date===key);
+ out+='<div class="calendar-day"><b>'+d+'</b>'+items.map(e=>'<span class="calendar-event '+e.type+'" title="'+esc(e.project+' · '+e.title)+'">'+(e.type==="action"?"Action: ":"Project: ")+esc(e.title)+'</span>').join("")+'</div>';
+}
 $("cal-grid").innerHTML=out;
-$("cal-agenda").textContent=ps.filter(p=>p.endDate).sort((x,y)=>x.endDate.localeCompare(y.endDate)).slice(0,8).map(p=>date(p.endDate)+" · "+p.title).join("\n")||"No upcoming deadlines.";
+$("cal-agenda").textContent=events.filter(e=>e.date).sort((x,y)=>x.date.localeCompare(y.date)).slice(0,8).map(e=>date(e.date)+" · "+(e.type==="action"?"Action: ":"Project: ")+e.title+" ("+e.project+")").join("\n")||"No upcoming deadlines.";
 }
 }
 function selectPhase(p){selectedPhase=p;document.querySelectorAll("[data-phase]").forEach(b=>b.classList.toggle("chosen",b.dataset.phase===p));$("project-progress").value=phasePct[p]}
