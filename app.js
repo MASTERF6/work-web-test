@@ -56,7 +56,7 @@ function setConnection(message,connected=false){
  const label=$("connection-label"),banner=$("preview-banner");
  if(label)label.textContent=connected?"Cloud connected":"Connection issue";
  if(banner){banner.classList.remove("hidden");banner.innerHTML=connected
-  ?'<b>NOVA shared workspace</b><span>Live cloud data · Anyone with the link can view · You can edit and delete only records you created.</span>'
+  ?'<b>NOVA shared workspace</b><span>Live cloud data · Public access · Anonymous identity · You can edit and delete only records you created.</span>'
   :'<b>Local preview mode</b><span>'+esc(message||"Supabase is unavailable. Changes are saved only in this browser until the connection is restored.")+'</span>';}
 }
 function ownProject(p){return !!(p&&(!novaCloudReady||(novaUserId&&p.ownerId===novaUserId)))}
@@ -83,6 +83,11 @@ async function refreshCloudState(allowImport=false){
  const mapP=rows=>(rows||[]).map(r=>({...((r.data&&typeof r.data==="object")?r.data:{}),id:r.id,ownerId:r.owner_id,createdAt:r.data?.createdAt||r.created_at}));
  const mapE=rows=>(rows||[]).map(r=>({...((r.data&&typeof r.data==="object")?r.data:{}),id:r.id,projectId:r.project_id,ownerId:r.owner_id,createdAt:r.data?.createdAt||r.created_at}));
  let cp=mapP(pr.data),ce=mapE(up.data);
+ const paths=[...new Set(ce.map(e=>e.attachmentPath).filter(Boolean))];
+ if(paths.length){
+  const signed=await Promise.all(paths.map(async path=>{const r=await supabaseClient.storage.from("one-pagers").createSignedUrl(path,3600);return [path,r.error?null:r.data?.signedUrl||null]}));
+  const urls=new Map(signed);ce=ce.map(e=>({...e,attachmentUrl:e.attachmentPath?urls.get(e.attachmentPath)||"":""}));
+ }
  const mp=(state.projects||[]).filter(p=>(!p.ownerId||p.ownerId===novaUserId)&&!cp.some(x=>x.id===p.id)),me=(state.entries||[]).filter(e=>(!e.ownerId||e.ownerId===novaUserId)&&!ce.some(x=>x.id===e.id));
  const shouldImport=allowImport&&(mp.length||me.length)&&confirm("This browser has "+mp.length+" local projects and "+me.length+" update items not in the shared workspace. Import them as your own records? Existing shared records will not be replaced. Local file attachments must be uploaded again.");
  if(allowImport&&(mp.length||me.length)&&!shouldImport&&confirm("Download a backup of the local preview data before switching to the shared workspace?"))exportPreviewBackup();
@@ -122,7 +127,7 @@ async function cloudSaveReport(records,previous,file){
  let path=previous?.latest?.attachmentPath||"",url=previous?.latest?.attachmentUrl||"";
  if(file){const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_").slice(-120)||"one-pager";path=novaUserId+"/"+records[0].reportId+"/"+safe;
   const {error}=await supabaseClient.storage.from("one-pagers").upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});if(error)throw error;
-  url=supabaseClient.storage.from("one-pagers").getPublicUrl(path).data.publicUrl;}
+  const signed=await supabaseClient.storage.from("one-pagers").createSignedUrl(path,3600);if(signed.error)throw signed.error;url=signed.data.signedUrl;}
  const saved=records.map(e=>({...e,ownerId:novaUserId,attachmentPath:path,attachmentUrl:url}));
  const ins=await supabaseClient.from("project_updates").insert(saved.map(e=>({id:e.id,project_id:e.projectId,owner_id:novaUserId,data:e})));if(ins.error)throw ins.error;
  if(previous){const ids=previous.items.filter(ownEntry).map(e=>e.id);if(ids.length){const del=await supabaseClient.from("project_updates").delete().eq("owner_id",novaUserId).in("id",ids);if(del.error)throw del.error;}}
