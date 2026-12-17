@@ -14,8 +14,10 @@ The website currently uses browser local storage so the complete dashboard layou
 
 ## Preview data limitations
 - Project and One Pager metadata are stored only in the current browser using localStorage.
-- Uploaded One Pager files are not uploaded to a server in this preview stage; only the selected filename and file size are recorded.
+- Uploaded One Pager files are stored in this browser using IndexedDB and can be previewed locally (PDF and images display in-page; Office files can be opened/downloaded).
 - Preview data is not shared with other users or devices and can be cleared from Settings.
+- Settings supports JSON backup/restore for project and update metadata. Attachments are not included in the JSON backup and must be reattached after restoring.
+- Action Tracker can export currently open Lowlight and Need Help items to CSV.
 - Do not use this preview mode for confidential company data.
 
 ## Final backend stage (not applied yet)
