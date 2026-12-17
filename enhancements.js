@@ -204,7 +204,8 @@ function setup(){
   const nr=ev.target.closest("[data-nova-open-report]");if(nr)openReportDetails(nr.dataset.novaOpenReport);
  });
  $n("activity-search")?.addEventListener("input",renderActivity);$n("activity-filter")?.addEventListener("change",renderActivity);
- $n("notify-read")?.addEventListener("click",()=>{state.readNotifications=notificationRows().map(x=>x.id);saveState();renderNotifications();});
+ if($n("notify-read"))$n("notify-read").onclick=null;
+ $n("notify-read")?.addEventListener("click",()=>{state.readNotifications=notificationRows().map(x=>x.id);saveState();renderActivityAndBadges();toast("Notifications marked as read");});
  $n("archive-filter")?.addEventListener("change",()=>renderProjectTable());
  $n("project-search")?.addEventListener("input",()=>{selectedProjects.clear();});
  $n("cal-next")?.addEventListener("click",()=>{}); // Existing calendar navigation remains in the main app.
