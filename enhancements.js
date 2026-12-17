@@ -31,14 +31,14 @@ window.novaLogActivity=function(action,entityType,entityId,summary){
  state.activity.unshift(row);state.activity=state.activity.slice(0,300);saveState();
  if(novaCloudReady&&supabaseClient&&novaUserId&&activitySchemaAvailable){
   supabaseClient.from("activity_logs").insert({id:row.id,owner_id:novaUserId,action:row.action,entity_type:row.entityType,entity_id:row.entityId,summary:row.summary,created_at:row.createdAt})
-   .then(({error})=>{if(error){activitySchemaAvailable=false;console.warn("NOVA activity log cloud table unavailable. Run supabase/nova-enhancements.sql.",error.message);}});
+   .then(({error})=>{if(error)console.warn("NOVA activity log cloud write failed. Check supabase/nova-enhancements.sql and retry after refresh.",error.message);});
  }
  return row;
 };
 async function loadCloudActivity(){
  if(!novaCloudReady||!supabaseClient||!activitySchemaAvailable)return;
  const {data,error}=await supabaseClient.from("activity_logs").select("id,owner_id,action,entity_type,entity_id,summary,created_at").order("created_at",{ascending:false}).limit(300);
- if(error){activitySchemaAvailable=false;console.warn("Activity log migration is not installed yet. Local activity log remains available.");return;}
+ if(error){console.warn("Activity log cloud read failed. Local activity log remains available; you can retry with Refresh log.",error.message);return;}
  state.activity=(data||[]).map(r=>({id:r.id,ownerId:r.owner_id,action:r.action,entityType:r.entity_type,entityId:r.entity_id,summary:r.summary,createdAt:r.created_at}));
  saveState();
 }
@@ -128,10 +128,11 @@ function exportICS(){
  const events=[];
  state.projects.filter(p=>p.endDate&&!p.archived&&p.status!=="Completed").forEach(p=>events.push({uid:"project-"+p.id,title:"NOVA Project Target: "+p.title,date:p.endDate,desc:"Project "+p.code+" · PIC "+(p.pic||"Unassigned")}));
  state.entries.filter(e=>e.neededFrom&&(e.status||"Open")!=="Closed").forEach(e=>{const p=state.projects.find(x=>x.id===e.projectId);events.push({uid:"action-"+e.id,title:"NOVA Action Due: "+e.summary,date:e.neededFrom,desc:(p?.title||"Project")+" · "+(e.assignee||"Unassigned")+" · "+(e.nextStep||"")});});
- const fmt=d=>String(d||"").replaceAll("-","")+"T090000";
+ const fmt=d=>String(d||"").replaceAll("-","");
+ const nextDay=d=>{const [y,m,day]=String(d).split("-").map(Number),n=new Date(Date.UTC(y,m-1,day+1));return n.toISOString().slice(0,10).replaceAll("-","");};
  const escICS=s=>String(s||"").replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//NOVA//Improvement Workspace//EN","CALSCALE:GREGORIAN"];
- events.forEach(e=>lines.push("BEGIN:VEVENT","UID:"+e.uid+"@nova-workspace","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),"DTSTART:"+fmt(e.date),"DTEND:"+fmt(e.date),"SUMMARY:"+escICS(e.title),"DESCRIPTION:"+escICS(e.desc),"END:VEVENT"));
+ events.forEach(e=>lines.push("BEGIN:VEVENT","UID:"+e.uid+"@nova-workspace","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,""),"DTSTART;VALUE=DATE:"+fmt(e.date),"DTEND;VALUE=DATE:"+nextDay(e.date),"SUMMARY:"+escICS(e.title),"DESCRIPTION:"+escICS(e.desc),"END:VEVENT"));
  lines.push("END:VCALENDAR");
  const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nova-project-calendar.ics";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
@@ -158,7 +159,7 @@ function renderProjectEnhancements(){
   tr.hidden=(mode==="active"&&!!p.archived)||(mode==="archived"&&!p.archived);
   if(!tr.querySelector(".nova-select-cell")){const td=document.createElement("td");td.className="nova-select-cell";td.innerHTML='<input type="checkbox" class="nova-compare-check" aria-label="Select project for comparison">';td.querySelector("input").checked=selectedProjects.has(p.id);td.querySelector("input").addEventListener("change",ev=>{if(ev.target.checked)selectedProjects.add(p.id);else selectedProjects.delete(p.id);updateCompareButton();});tr.insertBefore(td,tr.firstChild);}
   const health=healthOf(p);let h=tr.querySelector(".nova-health-cell");if(!h){h=document.createElement("td");h.className="nova-health-cell";tr.appendChild(h);}h.innerHTML='<span class="health-pill '+health.tone+'">'+escN(health.label)+'</span>';
-  const actions=tr.querySelector(".row-actions");if(actions&&ownProject(p)&&!actions.querySelector("[data-nova-archive]")){const b=document.createElement("button");b.type="button";b.dataset.novaArchive=p.id;b.textContent=p.archived?"Restore":"Archive";actions.appendChild(b);}
+  const actions=tr.querySelector(".row-actions");if(actions&&ownProject(p)){let b=actions.querySelector("[data-nova-archive]");if(!b){b=document.createElement("button");b.type="button";b.dataset.novaArchive=p.id;actions.appendChild(b);}b.textContent=p.archived?"Restore":"Archive";}
  });
  updateCompareButton();
 }
@@ -195,6 +196,7 @@ function setup(){
  $n("nova-global-search")?.addEventListener("focus",renderSearch);
  $n("nova-global-search")?.addEventListener("keydown",ev=>{if(ev.key==="Escape"){$n("nova-search-results").classList.add("hidden");ev.target.blur();}if(ev.key==="Enter"){const first=$n("nova-search-results")?.querySelector("button");if(first)first.click();}});
  document.addEventListener("click",ev=>{
+  const nav=ev.target.closest('.nav-item[data-page="activity"], .nav-item[data-page="exports"]');if(nav){ev.preventDefault();go(nav.dataset.page);return;}
   if(!ev.target.closest(".nova-search-wrap"))$n("nova-search-results")?.classList.add("hidden");
   const archive=ev.target.closest("[data-nova-archive]");if(archive){ev.preventDefault();ev.stopPropagation();toggleArchive(archive.dataset.novaArchive);}
   const search=ev.target.closest("[data-search-action]");if(search){const kind=search.dataset.searchAction,id=search.dataset.searchId;$n("nova-search-results")?.classList.add("hidden");$n("nova-global-search").value="";if(kind==="project"){const p=state.projects.find(x=>x.id===id);if(p)openProjectDetails(p);}else openReportDetails(id);}
