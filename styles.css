@@ -755,3 +755,126 @@ main.main .page :is(.panel h2,.panel h3,.recent-card h3,.entry-card h3,
  main.main .page .section-row>button{width:100%}
  main.main .page .section-row p{font-size:14px!important}
 }
+
+
+/* NOVA ACCESSIBILITY REBUILD — clear hierarchy, spacing and visible outlines */
+.topbar{
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:space-between!important;gap:18px 24px!important;
+  min-height:0!important;height:auto!important;padding:22px 30px!important;
+}
+.topbar .heading{flex:1 1 280px!important;min-width:260px!important;max-width:520px!important}
+.topbar .heading h1{display:block!important;max-width:100%!important;margin:7px 0 8px!important;
+  font-size:clamp(25px,2.2vw,32px)!important;line-height:1.2!important;overflow-wrap:normal!important}
+.topbar .heading p{display:block!important;position:static!important;max-width:42ch!important;
+  margin:0!important;font-size:15px!important;line-height:1.55!important;white-space:normal!important}
+.topbar .top-actions{flex:1 1 520px!important;min-width:0!important;display:flex!important;
+  flex-wrap:wrap!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important}
+.topbar .top-select{min-height:46px!important}
+.topbar .last-update{font-size:12px!important;line-height:1.5!important;min-width:74px}
+.topbar .last-update strong{font-size:13px!important}
+.heading p::before,.heading p::after{content:none!important}
+.topbar .heading,.topbar .top-actions{position:relative!important;z-index:1!important}
+
+:root{--nova-outline:#55748d;--nova-ink:#f3f8fc;--nova-muted-ink:#d4e2ed}
+body{font-size:15px!important;line-height:1.55!important}
+button,input,select,textarea{font-size:14px!important;line-height:1.5!important}
+input,select,textarea{border:2px solid #58748b!important;border-radius:9px!important}
+input:focus,select:focus,textarea:focus{border-color:#36c8e4!important;box-shadow:0 0 0 3px #36c8e455!important}
+.panel,.metric,.entry-card,.recent-card,.settings-card,.activity-row,.notification-card,
+.export-card,.table-wrap,.dialog-form,.report-file-meta,.report-detail-item,.update-item{
+  border:2px solid #48677f!important;
+}
+.section-row{border:2px solid #52748e!important;border-left:5px solid #31c9e4!important}
+.section-row p,.panel p,.entry-card p,.settings-card p,.activity-main p,.export-card p{
+  font-size:14px!important;line-height:1.65!important;font-weight:600!important
+}
+.field-hint,.subtle,.entry-info,.recent-meta,.report-result-count,.report-detail-meta,
+.report-history-heading p,.report-file-meta small,.report-detail-item small,
+.activity-main small,.notification-card small{font-size:13px!important;line-height:1.55!important}
+.table-wrap{overflow:auto!important;border:2px solid #638198!important;border-radius:12px!important}
+.project-table,.entries-table{border-collapse:separate!important;border-spacing:0!important}
+.project-table th,.entries-table th{
+  font-size:13px!important;font-weight:900!important;letter-spacing:.45px!important;
+  line-height:1.4!important;padding:15px 13px!important;white-space:normal!important;
+  border-right:1px solid #67849a!important;border-bottom:2px solid #8aa2b5!important;
+}
+.project-table td,.entries-table td{
+  font-size:14px!important;font-weight:600!important;line-height:1.6!important;
+  padding:14px 13px!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  vertical-align:top!important;border-right:1px solid #48677f!important;
+  border-bottom:1px solid #48677f!important;
+}
+.project-table th:last-child,.project-table td:last-child,
+.entries-table th:last-child,.entries-table td:last-child{border-right:0!important}
+.project-table td strong,.entries-table td strong{font-size:14px!important;font-weight:900!important}
+.entries-table td small,.project-table td small{font-size:13px!important;line-height:1.55!important}
+.entries-table tbody tr:hover td,.project-table tbody tr:hover td{filter:brightness(1.12)}
+.report-history-table{min-width:850px!important}
+.report-history-table th,.report-history-table td{min-width:110px}
+.report-history-table th:first-child{min-width:155px}
+.report-history-table th:nth-child(4){min-width:190px}
+.report-history-table th:last-child{min-width:150px}
+.status-pill,.phase-pill,.priority-pill,.health-pill{
+  font-size:12px!important;font-weight:900!important;border:1px solid currentColor!important;
+  padding:6px 10px!important;line-height:1.3!important
+}
+.row-actions{flex-wrap:wrap!important;gap:6px!important}
+.row-actions button,.primary-button,.secondary-button{
+  min-height:42px!important;font-size:13px!important;font-weight:850!important;
+  border:2px solid currentColor!important
+}
+.project-table input[type="checkbox"],.entries-table input[type="checkbox"]{width:20px;height:20px}
+
+/* Dark workspace: strong text and cell separation */
+body:not(.nova-light) .table-wrap{background:#071a2b!important;border-color:#7d9bb1!important}
+body:not(.nova-light) .project-table th,body:not(.nova-light) .entries-table th{
+  background:#173b59!important;color:#ffffff!important;text-shadow:none!important
+}
+body:not(.nova-light) .project-table td,body:not(.nova-light) .entries-table td{
+  background:#0d263d!important;color:#f0f6fb!important;text-shadow:none!important
+}
+body:not(.nova-light) .project-table tbody tr:nth-child(even) td,
+body:not(.nova-light) .entries-table tbody tr:nth-child(even) td{background:#15344e!important}
+body:not(.nova-light) .project-table td strong,body:not(.nova-light) .entries-table td strong{color:#ffffff!important}
+body:not(.nova-light) .entries-table td small,body:not(.nova-light) .project-table td small{color:#d9e8f3!important}
+body:not(.nova-light) .topbar .heading p{color:#e2edf6!important}
+body:not(.nova-light) .topbar .heading h1{color:#ffffff!important}
+body:not(.nova-light) .topbar .last-update{color:#d0e0ec!important}
+body:not(.nova-light) .topbar .last-update strong{color:#ffffff!important}
+
+/* Light workspace: retain the same clear grid and readable contrast */
+.nova-light .table-wrap{background:#fff!important;border-color:#6d879b!important}
+.nova-light .project-table th,.nova-light .entries-table th{
+  background:#dce8f1!important;color:#102d43!important;border-color:#8da5b7!important
+}
+.nova-light .project-table td,.nova-light .entries-table td{
+  background:#fff!important;color:#18384e!important;border-color:#bdcbd6!important
+}
+.nova-light .project-table tbody tr:nth-child(even) td,
+.nova-light .entries-table tbody tr:nth-child(even) td{background:#f0f5f9!important}
+.nova-light .project-table td strong,.nova-light .entries-table td strong{color:#102f48!important}
+.nova-light .entries-table td small,.nova-light .project-table td small{color:#34566e!important}
+.nova-light .topbar .heading p{color:#24465d!important}
+.nova-light .topbar .heading h1{color:#102f48!important}
+.nova-light .topbar .last-update,.nova-light .topbar .last-update strong{color:#24465d!important}
+.nova-light .panel,.nova-light .metric,.nova-light .entry-card,.nova-light .recent-card,
+.nova-light .settings-card,.nova-light .activity-row,.nova-light .notification-card,
+.nova-light .export-card,.nova-light .table-wrap{border-color:#a5bac9!important}
+.nova-light input,.nova-light select,.nova-light textarea{border-color:#718da2!important}
+
+@media(max-width:900px){
+ .topbar{padding:18px!important}
+ .topbar .heading{flex-basis:100%!important;max-width:none!important}
+ .topbar .top-actions{flex-basis:100%!important;justify-content:flex-start!important}
+}
+@media(max-width:760px){
+ .topbar .heading h1{font-size:24px!important}
+ .topbar .heading p{font-size:14px!important}
+ .topbar .top-actions{gap:8px!important}
+ .topbar .top-select{flex:1 1 145px!important}
+ .project-table,.entries-table{min-width:760px!important}
+ .table-wrap{max-width:100%!important}
+ .section-row p,.panel p,.entry-card p,.settings-card p{font-size:14px!important}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
