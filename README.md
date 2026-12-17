@@ -51,6 +51,7 @@ The current frontend enhancement layer adds:
 - Shared Activity Log (requires the migration below).
 - Deadline, overdue, delayed-project, and recent-activity notifications.
 - Project health indicators, archive/restore, and comparison of up to four projects.
+- One Pager action items support Low, Medium, High, and Critical priority, with Action Tracker filtering and high/critical notifications.
 - Light/dark theme preference stored in the current browser.
 - Export Center for project, update, action, and weekly-report CSV files, plus calendar (.ics) and print/PDF output.
 - Existing local JSON backup/restore remains available under Settings.
@@ -59,4 +60,4 @@ The current frontend enhancement layer adds:
 
 Run `supabase/nova-enhancements.sql` once in the Supabase SQL Editor. Until this migration is applied, Activity Log events are retained locally in the current browser and cloud Activity Log synchronization remains unavailable. After running the migration, refresh NOVA to enable shared history.
 
-Project archive state is stored with the project record. Theme and notification read state are browser-specific preferences. CSV and calendar exports do not include One Pager attachments; use Settings → Export data backup for the workspace JSON backup.
+Project archive state is stored with the project record. Theme and notification read state are browser-specific preferences. CSV and calendar exports do not include One Pager attachments; use Settings → Export data backup for the workspace JSON backup. The JSON backup includes projects, One Pager update items, team entries, Activity Log, and notification read state.
