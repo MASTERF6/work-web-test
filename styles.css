@@ -1205,3 +1205,42 @@ body:not(.nova-light) .notification-card,body:not(.nova-light) .activity-row,bod
  .table-wrap{max-width:calc(100vw - 74px)!important}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* STATUS BADGE FIX — prevent labels from shrinking or being clipped */
+.status-pill{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  flex:0 0 auto!important;
+  width:max-content!important;
+  min-width:max-content!important;
+  max-width:none!important;
+  min-height:30px!important;
+  height:auto!important;
+  padding:6px 12px!important;
+  line-height:1.35!important;
+  white-space:nowrap!important;
+  word-break:normal!important;
+  overflow:visible!important;
+  text-overflow:clip!important;
+  vertical-align:middle!important;
+}
+.recent-meta{
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  row-gap:8px!important;
+}
+.project-table td:nth-child(7),
+.action-table td:nth-child(7),
+.entries-table td:nth-child(7){
+  min-width:132px!important;
+  width:auto!important;
+  overflow:visible!important;
+  vertical-align:middle!important;
+}
+.project-table td:nth-child(7) .status-pill,
+.action-table td:nth-child(7) .status-pill,
+.entries-table td:nth-child(7) .status-pill{
+  margin:2px 0!important;
+}
+
