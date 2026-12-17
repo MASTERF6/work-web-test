@@ -37,7 +37,7 @@ for insert to authenticated with check (
 create policy "NOVA owners update project updates" on public.project_updates
 for update to authenticated using (owner_id = auth.uid()) with check (
  owner_id = auth.uid() and exists (
-  select 1 from public.projects p where p.id = project_id and p.owner_id = auth.uid()
+  select 1 from public.projects p where p.id = project_id
  )
 );
 create policy "NOVA owners delete project updates" on public.project_updates
