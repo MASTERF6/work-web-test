@@ -3,6 +3,9 @@
 -- Anonymous sign-ins must be enabled in Supabase Authentication settings.
 -- Supabase anonymous users receive the authenticated database role.
 
+alter table public.projects add column if not exists owner_id uuid references auth.users(id) on delete set null;
+alter table public.project_updates add column if not exists owner_id uuid references auth.users(id) on delete set null;
+
 alter table public.projects enable row level security;
 alter table public.project_updates enable row level security;
 
