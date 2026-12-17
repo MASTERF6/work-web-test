@@ -189,14 +189,66 @@ function exportCenterBindings(){
  bind("nova-export-projects",exportProjects);bind("nova-export-updates",exportUpdates);bind("nova-export-actions",exportActionCSV);bind("nova-export-reports",exportReports);bind("nova-export-calendar",exportICS);bind("nova-export-pdf",printDashboard);bind("nova-calendar-export",exportICS);bind("nova-go-settings",()=>go("settings"));bind("activity-refresh",async()=>{await loadCloudActivity();renderActivity();toast("Activity log refreshed");});
  bind("nova-compare",compareSelected);
 }
+
+function ensureInsightModal(){
+ if($n("nova-insight-modal"))return;
+ document.body.insertAdjacentHTML("beforeend",'<div class="nova-insight-backdrop hidden" id="nova-insight-modal" role="dialog" aria-modal="true" aria-labelledby="nova-insight-title"><section class="nova-insight-dialog"><header class="nova-insight-header"><div><div class="eyebrow">NOVA · PERFORMANCE INTELLIGENCE</div><h2 id="nova-insight-title">Performance details</h2><p id="nova-insight-subtitle">Explore the latest workspace statistics.</p></div><button type="button" class="nova-insight-close" id="nova-insight-close" aria-label="Close details">×</button></header><div class="nova-insight-body" id="nova-insight-body"></div><footer class="nova-insight-footer"><span>Based on the currently selected dashboard filters.</span><button type="button" class="secondary-button" id="nova-insight-done">Close</button></footer></section></div>');
+}
+function insightProjects(){return typeof dashboardProjects==="function"?dashboardProjects():state.projects.filter(p=>!p.archived)}
+function insightBarRows(title,rows,formatter){
+ const max=Math.max(1,...rows.map(x=>Number(x.value)||0));
+ return '<section class="nova-insight-section"><div class="nova-insight-section-title"><h3>'+title+'</h3><span>'+rows.length+' categories</span></div><div class="nova-insight-bars">'+(rows.length?rows.map(x=>'<div class="nova-insight-bar-row"><div class="nova-insight-bar-label"><span>'+escN(x.label)+'</span><strong>'+escN(formatter?formatter(x.value):String(x.value))+'</strong></div><div class="nova-insight-track"><i style="width:'+Math.max(x.value>0?2:0,Number(x.value)/max*100)+'%"></i></div></div>').join(""):'<div class="nova-insight-empty">No data available yet.</div>')+'</div></section>';
+}
+function insightProjectRows(projects){
+ return '<section class="nova-insight-section"><div class="nova-insight-section-title"><h3>Project breakdown</h3><span>'+projects.length+' projects</span></div>'+(projects.length?'<div class="nova-insight-table-wrap"><table class="nova-insight-table"><thead><tr><th>Project</th><th>Department</th><th>Progress</th><th>Status</th></tr></thead><tbody>'+projects.slice().sort((a,b)=>Number(b.progress||0)-Number(a.progress||0)).slice(0,12).map(p=>'<tr><td><button type="button" class="nova-insight-project-link" data-nova-insight-project="'+escN(p.id)+'">'+escN(p.title||p.code)+'</button><small>'+escN(p.code||"")+'</small></td><td>'+escN(p.department||"—")+'</td><td><strong>'+Math.round(Number(p.progress)||0)+'%</strong></td><td><span class="nova-insight-status">'+escN(p.status||"—")+'</span></td></tr>').join("")+'</tbody></table></div>':'<div class="nova-insight-empty">Add a project to start building your portfolio analytics.</div>')+'</section>';
+}
+function openInsight(key){
+ const ps=insightProjects(),total=ps.length,avg=total?Math.round(ps.reduce((a,p)=>a+Number(p.progress||0),0)/total):0;
+ const count=(fn)=>ps.filter(fn).length;
+ const track=count(p=>["On Track","Completed"].includes(p.status));
+ const delayed=count(p=>p.status==="Delayed");
+ const newp=count(p=>p.status==="Not Started");
+ const actual=ps.reduce((a,p)=>a+Number(p.savingActual||0),0);
+ const target=ps.reduce((a,p)=>a+Number(p.savingTarget||0),0);
+ const fmt=v=>"$"+Number(v||0).toLocaleString("en-US",{maximumFractionDigits:0});
+ const statuses=["Not Started","In Progress","On Track","Delayed","Completed"].map(label=>({label,value:count(p=>p.status===label)})).filter(x=>x.value);
+ const phases=["Define","Measure","Analyze","Improve","Control","Completed"].map(label=>({label,value:count(p=>p.phase===label)}));
+ const depts=[...new Set(ps.map(p=>p.department||"Other"))].map(label=>({label,value:count(p=>(p.department||"Other")===label)})).sort((a,b)=>b.value-a.value);
+ const progress=[{label:"0–24%",value:count(p=>Number(p.progress||0)<25)},{label:"25–49%",value:count(p=>Number(p.progress||0)>=25&&Number(p.progress||0)<50)},{label:"50–74%",value:count(p=>Number(p.progress||0)>=50&&Number(p.progress||0)<75)},{label:"75–99%",value:count(p=>Number(p.progress||0)>=75&&Number(p.progress||0)<100)},{label:"100%",value:count(p=>Number(p.progress||0)>=100)}];
+ const savings=ps.filter(p=>Number(p.savingActual||0)>0||Number(p.savingTarget||0)>0).slice().sort((a,b)=>Number(b.savingActual||0)-Number(a.savingActual||0)).slice(0,8).map(p=>({label:p.title||p.code,value:Number(p.savingActual||0)}));
+ let title="Portfolio overview",subtitle="A detailed view of project health and performance.",kpis=[["Total projects",total],["Average progress",avg+"%"],["On track",track],["Delayed",delayed]];
+ let charts=insightBarRows("Project status",statuses)+insightBarRows("Projects by DMAIC phase",phases)+insightBarRows("Projects by department",depts);
+ if(key==="track"){title="On-track projects";subtitle="Projects currently marked On Track or Completed.";kpis=[["On track / completed",track],["Share of portfolio",total?Math.round(track/total*100)+"%":"0%"],["Average progress",avg+"%"],["Total projects",total]];charts=insightBarRows("Status distribution",statuses)+insightBarRows("Department distribution",depts);}
+ if(key==="delayed"){title="Delayed projects";subtitle="Projects requiring schedule attention.";kpis=[["Delayed projects",delayed],["Share of portfolio",total?Math.round(delayed/total*100)+"%":"0%"],["Not started",newp],["Total projects",total]];charts=insightBarRows("Project status",statuses)+insightBarRows("Delayed by department",depts.map(d=>({label:d.label,value:count(p=>p.status==="Delayed"&&(p.department||"Other")===d.label)})).filter(x=>x.value));}
+ if(key==="saving"){title="Cost-saving performance";subtitle="Actual savings compared with the registered targets.";kpis=[["Actual savings",fmt(actual)],["Saving target",fmt(target)],["Achievement",target?Math.round(actual/target*100)+"%":"0%"],["Remaining",fmt(Math.max(0,target-actual))]];charts=insightBarRows("Actual savings by project",savings,fmt);}
+ if(key==="progress"||key==="trend"){title="Progress analytics";subtitle="Portfolio progress distribution and performance against the 80% target.";kpis=[["Average progress",avg+"%"],["Target", "80%"],["On track / completed",track],["Delayed",delayed]];charts=insightBarRows("Progress distribution",progress)+insightBarRows("Project status",statuses)+insightBarRows("Progress by DMAIC phase",phases);}
+ if(key==="phases"){title="DMAIC phase analytics";subtitle="How projects are distributed across improvement phases.";kpis=[["Projects",total],["Phases in use",phases.filter(x=>x.value>0).length+"/6"],["Leading phase",phases.slice().sort((a,b)=>b.value-a.value)[0]?.label||"—"],["Average progress",avg+"%"]];charts=insightBarRows("Projects by DMAIC phase",phases);}
+ if(key==="timeline"){title="Project timeline overview";subtitle="Schedule coverage and project status across the portfolio.";const dated=count(p=>p.startDate&&p.endDate);kpis=[["Projects",total],["With schedule dates",dated],["Missing dates",total-dated],["Delayed",delayed]];charts=insightBarRows("Project status",statuses)+insightBarRows("Projects by department",depts);}
+ const modal=$n("nova-insight-modal");if(!modal)return;
+ $n("nova-insight-title").textContent=title;$n("nova-insight-subtitle").textContent=subtitle;
+ $n("nova-insight-body").innerHTML='<div class="nova-insight-kpis">'+kpis.map(x=>'<article><small>'+escN(x[0])+'</small><strong>'+escN(x[1])+'</strong></article>').join("")+'</div>'+charts+insightProjectRows(ps);
+ modal.classList.remove("hidden");document.body.classList.add("nova-insight-open");$n("nova-insight-close").focus();
+}
+function closeInsight(){const modal=$n("nova-insight-modal");if(modal)modal.classList.add("hidden");document.body.classList.remove("nova-insight-open")}
+function bindInsightClicks(){
+ document.querySelectorAll(".metric").forEach((el,i)=>{const keys=["projects","track","delayed","saving"];el.dataset.novaInsight=keys[i]||"projects";el.classList.add("nova-clickable");el.setAttribute("role","button");el.setAttribute("tabindex","0");el.setAttribute("aria-label","Open "+(el.querySelector(".metric-copy>span")?.textContent||"")+" details");});
+ [[".progress-panel","progress"],[".trend-panel","trend"],[".saving-panel","saving"],[".timeline-panel","timeline"],[".phase-panel","phases"]].forEach(([selector,key])=>{const el=document.querySelector(selector);if(el){el.dataset.novaInsight=key;el.classList.add("nova-clickable-panel");}});
+}
+
 function setup(){
  ensurePages();
+ ensureInsightModal();
+ bindInsightClicks();
  const theme=localStorage.getItem("nova-theme")||"dark";document.body.classList.toggle("nova-light",theme==="light");
  $n("nova-theme-toggle")?.addEventListener("click",()=>{const light=!document.body.classList.contains("nova-light");document.body.classList.toggle("nova-light",light);localStorage.setItem("nova-theme",light?"light":"dark");});
  $n("nova-global-search")?.addEventListener("input",renderSearch);
  $n("nova-global-search")?.addEventListener("focus",renderSearch);
  $n("nova-global-search")?.addEventListener("keydown",ev=>{if(ev.key==="Escape"){$n("nova-search-results").classList.add("hidden");ev.target.blur();}if(ev.key==="Enter"){const first=$n("nova-search-results")?.querySelector("button");if(first)first.click();}});
  document.addEventListener("click",ev=>{
+  const insight=ev.target.closest("[data-nova-insight]");if(insight){if(ev.target.closest("button,a,input,select"))return;openInsight(insight.dataset.novaInsight);return;}
+  if(ev.target.closest("#nova-insight-close,#nova-insight-done")){closeInsight();return;}
+  if(ev.target.id==="nova-insight-modal"){closeInsight();return;}
+  const insightProject=ev.target.closest("[data-nova-insight-project]");if(insightProject){const p=state.projects.find(x=>x.id===insightProject.dataset.novaInsightProject);if(p){closeInsight();openProjectDetails(p);}return;}
   const nav=ev.target.closest('.nav-item[data-page="activity"], .nav-item[data-page="exports"]');if(nav){ev.preventDefault();go(nav.dataset.page);return;}
   if(!ev.target.closest(".nova-search-wrap"))$n("nova-search-results")?.classList.add("hidden");
   const archive=ev.target.closest("[data-nova-archive]");if(archive){ev.preventDefault();ev.stopPropagation();toggleArchive(archive.dataset.novaArchive);}
@@ -204,6 +256,7 @@ function setup(){
   const np=ev.target.closest("[data-nova-open-project]");if(np){const p=state.projects.find(x=>x.id===np.dataset.novaOpenProject);if(p)openProjectDetails(p);}
   const nr=ev.target.closest("[data-nova-open-report]");if(nr)openReportDetails(nr.dataset.novaOpenReport);
  });
+ document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeInsight();if((ev.key==="Enter"||ev.key===" ")&&ev.target.matches("[data-nova-insight]")){ev.preventDefault();openInsight(ev.target.dataset.novaInsight);}});
  $n("activity-search")?.addEventListener("input",renderActivity);$n("activity-filter")?.addEventListener("change",renderActivity);
  if($n("notify-read"))$n("notify-read").onclick=null;
  $n("notify-read")?.addEventListener("click",()=>{state.readNotifications=notificationRows().map(x=>x.id);saveState();renderActivityAndBadges();toast("Notifications marked as read");});
