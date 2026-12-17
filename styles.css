@@ -25,3 +25,22 @@
 .phase-panel .phase-row .phase-count{font-size:12px}
 .phase-panel .phase-footnote{font-size:8px;color:#91a0b2;margin:8px 3px 0}
 @media(max-width:760px){.phase-overview>span{padding:8px 6px}.phase-panel .phase-row{grid-template-columns:22px minmax(48px,.8fr) minmax(35px,1fr) 19px 26px;gap:5px}.phase-panel .phase-name{font-size:9px}}
+
+.project-category{color:#91a1b4;font-size:8px}
+.project-table-meta{display:flex;justify-content:space-between;gap:10px;padding:9px 3px;color:#8798ad;font-size:9px}
+.row-actions button:first-child{color:#2875bd}
+.detail-dialog{width:min(560px,calc(100% - 24px));max-width:560px;border:0;border-radius:14px;padding:0;box-shadow:0 24px 80px #102b4a35}
+.detail-dialog::backdrop{background:#10233b80;backdrop-filter:blur(3px)}
+.detail-dialog .dialog-form{padding:22px}
+.detail-status-row,.detail-progress>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.detail-status-row{padding:12px 0;border-bottom:1px solid #edf1f6;font-size:10px;color:#8293a7}
+.detail-description{font-size:11px;line-height:1.65;color:#637991;margin:15px 0}
+.detail-progress{padding:12px;background:#f6f9fd;border-radius:9px}
+.detail-progress>div:first-child{font-size:10px;color:#617891;margin-bottom:9px}
+.detail-progress strong{font:800 16px Manrope;color:#1d426d}
+.detail-progress .table-progress{height:8px;margin:0}
+.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+.detail-grid>div{display:grid;gap:5px;padding:10px;border:1px solid #e8eef5;border-radius:8px;min-width:0}
+.detail-grid small{font-size:8px;color:#91a0b2}
+.detail-grid strong{font-size:10px;color:#294d73;overflow-wrap:anywhere}
+@media(max-width:760px){.project-table-meta{font-size:8px}.detail-dialog .dialog-form{padding:16px}.detail-grid{gap:8px}}
