@@ -1656,3 +1656,43 @@ body.nova-insight-open{overflow:hidden}
 .nova-light .nova-insight-bar-row,
 .nova-light .nova-insight-kpis article,
 .nova-light .nova-insight-table tr{color:#17364c!important}
+
+
+/* NOVA DARK MODE — calendar surfaces and labels */
+body:not(.nova-light) .calendar-grid{
+  background:#071a2b!important;
+  border:1px solid #35556e!important;
+}
+body:not(.nova-light) .calendar-weekday{
+  background:#173b59!important;
+  color:#eaf5fc!important;
+  border:1px solid #365a74!important;
+  border-radius:7px!important;
+}
+body:not(.nova-light) .calendar-day{
+  background:#102b43!important;
+  color:#f1f7fc!important;
+  border:1px solid #36566e!important;
+}
+body:not(.nova-light) .calendar-day b{
+  color:#f4f9fd!important;
+}
+body:not(.nova-light) .calendar-day.muted{
+  background:#0b2135!important;
+  color:#7895aa!important;
+  border-color:#29465d!important;
+}
+body:not(.nova-light) .calendar-event,
+body:not(.nova-light) .calendar-event.project{
+  background:#174b55!important;
+  color:#baf3e4!important;
+  border-left:3px solid #36c7ad!important;
+}
+body:not(.nova-light) #cal-agenda{
+  color:#e2edf6!important;
+  white-space:pre-line;
+  line-height:1.8;
+}
+body:not(.nova-light) .calendar-controls b{
+  color:#f3f8fc!important;
+}
