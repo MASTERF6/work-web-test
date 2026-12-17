@@ -1696,3 +1696,21 @@ body:not(.nova-light) #cal-agenda{
 body:not(.nova-light) .calendar-controls b{
   color:#f3f8fc!important;
 }
+
+
+/* Calendar action deadlines */
+body:not(.nova-light) .calendar-event.action{
+  background:#49391d!important;
+  color:#ffe5ad!important;
+  border-left:3px solid #e3ad48!important;
+}
+.nova-light .calendar-event.action{
+  background:#fff1d8!important;
+  color:#805000!important;
+  border-left:3px solid #c18417!important;
+}
+.calendar-event{
+  overflow:hidden;
+  overflow-wrap:anywhere;
+  line-height:1.35;
+}
