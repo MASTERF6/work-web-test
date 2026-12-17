@@ -11,6 +11,30 @@ create table if not exists public.workspaces (
 insert into public.workspaces(name) select 'NOVA Improvement Workspace'
 where not exists(select 1 from public.workspaces);
 
+-- Create the application tables when this is a genuinely fresh Supabase project.
+-- Existing tables are left intact; the ALTER statements below fill in app columns.
+create table if not exists public.projects (
+ id uuid primary key default gen_random_uuid(),
+ title text not null default 'Untitled project',
+ owner_id uuid references auth.users(id) on delete set null,
+ workspace_id uuid references public.workspaces(id) on delete cascade,
+ data jsonb not null default '{}'::jsonb,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create table if not exists public.project_updates (
+ id uuid primary key default gen_random_uuid(),
+ project_id uuid not null references public.projects(id) on delete restrict,
+ project_title text not null default '',
+ owner_id uuid references auth.users(id) on delete set null,
+ type text not null default 'highlight',
+ title text not null default 'Weekly report',
+ workspace_id uuid references public.workspaces(id) on delete cascade,
+ data jsonb not null default '{}'::jsonb,
+ created_at timestamptz not null default now()
+);
+
+
 create table if not exists public.workspace_members (
  workspace_id uuid not null references public.workspaces(id) on delete cascade,
  user_id uuid not null references auth.users(id) on delete cascade,
@@ -21,9 +45,16 @@ create table if not exists public.workspace_members (
  primary key(workspace_id,user_id)
 );
 
+alter table public.projects add column if not exists title text not null default 'Untitled project';
+alter table public.projects add column if not exists owner_id uuid references auth.users(id) on delete set null;
 alter table public.projects add column if not exists workspace_id uuid references public.workspaces(id) on delete cascade;
 alter table public.projects add column if not exists data jsonb not null default '{}'::jsonb;
 alter table public.projects add column if not exists updated_at timestamptz not null default now();
+alter table public.project_updates add column if not exists project_id uuid references public.projects(id) on delete restrict;
+alter table public.project_updates add column if not exists project_title text not null default '';
+alter table public.project_updates add column if not exists owner_id uuid references auth.users(id) on delete set null;
+alter table public.project_updates add column if not exists type text not null default 'highlight';
+alter table public.project_updates add column if not exists title text not null default 'Weekly report';
 alter table public.project_updates add column if not exists workspace_id uuid references public.workspaces(id) on delete cascade;
 alter table public.project_updates add column if not exists data jsonb not null default '{}'::jsonb;
 alter table public.project_updates add column if not exists approval_status text not null default 'Pending'
