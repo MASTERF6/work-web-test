@@ -536,3 +536,121 @@ a{color:#70e8f6}
 .update-item-bottom{align-items:end;flex-wrap:wrap}
 .update-item-bottom label{min-width:105px}
 @media(max-width:760px){.update-item-bottom label{min-width:calc(50% - 6px)}}
+
+
+/* NOVA readability / contrast pass */
+:root{--nova-text:#142b45;--nova-muted:#405873;--nova-border:#c6d5e2}
+body{ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }
+p,small,label,th,td,span,li{overflow-wrap:anywhere}
+button,a,input,select,textarea{font-weight:600}
+:focus-visible{outline:3px solid #18c8e5!important;outline-offset:3px!important}
+
+/* Stronger contrast on the default workspace surfaces */
+.heading p,.last-update,.last-update strong,.subtle,.chart-legend,.y-labels,.x-labels,
+.legend,.timeline-legend,.timeline-head,.timeline-row,.timeline-note,.phase-percent,
+.section-row p,.recent-card p,.recent-meta,.project-table-meta,.entry-info,
+.settings-card p,.empty-state,.form-grid label small,.field-hint,
+.report-history-heading p,.report-result-count,.report-history-table td small,
+.report-detail-meta,.report-file-meta small,.report-detail-meta,.report-detail-item small,
+.project-update-card>div:first-child small,.project-update-card>small,.project-update-meta,
+.deadline-alert-head small,.deadline-alert-item small,.deadline-clear,
+.activity-main small,.activity-kind,.notification-card small{
+ color:#405873
+}
+.metric-copy small,.metric-side,.saving-numbers small,.saving-caption,
+.saving-row,.empty-small{color:#405873}
+.project-table th,.entries-table th{color:#29445f}
+.project-table td,.entries-table td{color:#29445f}
+.project-table td strong,.entries-table td strong{color:#153b61}
+.detail-description,.detail-status-row,.detail-progress>div:first-child,
+.detail-grid small,.report-detail-item p,.project-update-card p{color:#29445f}
+.dialog-head .eyebrow,.form-grid label,.dialog-form>label,.update-item label,
+.update-item>label,.settings-card label{color:#29445f}
+.phase-note span,.upload-preview span,.update-builder-head small{color:#405873}
+.activity-main p,.export-card p,.notification-note{color:#29445f}
+.action-summary,.project-category{color:#405873}
+
+/* Light theme: ensure every card, label, table and dialog uses dark readable text */
+.nova-light{color:#142b45}
+.nova-light .sidebar{color:#17364c}
+.nova-light .sidebar-foot,.nova-light .sidebar-foot small,.nova-light .logo-box small,
+.nova-light .nav-item{color:#17364c}
+.nova-light .nav-item.active{color:#064d60;background:#bcecf2;border-color:#70cbd8}
+.nova-light .topbar,.nova-light .panel,.nova-light .metric,.nova-light .recent-card,
+.nova-light .entry-card,.nova-light .entry-summary-card,.nova-light .deadline-alert,
+.nova-light .activity-row,.nova-light .export-card,.nova-light .notification-card,
+.nova-light .settings-card,.nova-light .team-card,.nova-light .approval-card{
+ background:#fff!important;color:#17364c;border-color:#c5d8e5
+}
+.nova-light .heading h1,.nova-light .panel-title h2,.nova-light .section-row h2,
+.nova-light .recent-card h3,.nova-light .entry-card h3,.nova-light .settings-card h3,
+.nova-light .metric-copy strong,.nova-light .detail-grid strong,
+.nova-light .activity-main strong,.nova-light .export-card h3,
+.nova-light .deadline-alert-head strong,.nova-light .project-detail-updates-head strong{
+ color:#12354d!important
+}
+.nova-light .heading p,.nova-light .section-row p,.nova-light .panel p,
+.nova-light .recent-card p,.nova-light .recent-meta,.nova-light .entry-card p,
+.nova-light .entry-info,.nova-light .settings-card p,.nova-light .activity-main p,
+.nova-light .activity-main small,.nova-light .activity-kind,.nova-light .export-card p,
+.nova-light .notification-card small,.nova-light .deadline-alert-head small,
+.nova-light .deadline-alert-item,.nova-light .deadline-alert-item small,
+.nova-light .deadline-clear,.nova-light .subtle,.nova-light .legend,
+.nova-light .timeline-legend,.nova-light .timeline-head,.nova-light .timeline-row,
+.nova-light .timeline-note,.nova-light .phase-name,.nova-light .phase-percent,
+.nova-light .chart-legend,.nova-light .x-labels,.nova-light .y-labels,
+.nova-light .saving-caption,.nova-light .saving-numbers small,
+.nova-light .saving-row,.nova-light .project-table-meta,
+.nova-light .report-history-heading p,.nova-light .report-detail-meta,
+.nova-light .report-file-meta small,.nova-light .report-detail-item p,
+.nova-light .report-detail-item small,.nova-light .project-update-card p,
+.nova-light .project-update-meta,.nova-light .field-hint,
+.nova-light .form-grid label small,.nova-light .detail-description,
+.nova-light .detail-status-row,.nova-light .detail-grid small,
+.nova-light .detail-progress>div:first-child,.nova-light .empty-state{
+ color:#405873!important
+}
+.nova-light .project-table th,.nova-light .entries-table th{background:#eaf1f7!important;color:#29445f!important}
+.nova-light .project-table td,.nova-light .entries-table td{background:#fff!important;color:#29445f!important;border-color:#d6e3ec!important}
+.nova-light .project-table tbody tr:nth-child(even) td,
+.nova-light .entries-table tbody tr:nth-child(even) td{background:#f5f9fc!important}
+.nova-light .project-table td strong,.nova-light .entries-table td strong,
+.nova-light .detail-grid strong,.nova-light .report-detail-item strong,
+.nova-light .report-file-meta strong{color:#153b61!important}
+.nova-light .table-wrap,.nova-light .report-file-meta,.nova-light .detail-progress,
+.nova-light .phase-overview>span,.nova-light .phase-note,.nova-light .title-match,
+.nova-light .upload-preview,.nova-light .update-item,.nova-light .notification-note{
+ background:#f4f8fb!important;color:#29445f!important;border-color:#c8d8e5!important
+}
+.nova-light .form-grid label,.nova-light .dialog-form>label,
+.nova-light .update-item label,.nova-light .update-item>label,
+.nova-light .settings-card label{color:#29445f!important}
+.nova-light .form-grid input,.nova-light .form-grid select,
+.nova-light .dialog-form>label input,.nova-light .dialog-form>label select,
+.nova-light .dialog-form textarea,.nova-light .update-item input,
+.nova-light .update-item select,.nova-light .update-item textarea,
+.nova-light .settings-card input,.nova-light .settings-card select,
+.nova-light .table-tools input,.nova-light .table-tools select,
+.nova-light .entry-tools input,.nova-light .action-tools select,
+.nova-light .activity-toolbar input,.nova-light .activity-toolbar select{
+ background:#fff!important;color:#17364c!important;border:1px solid #aebfce!important
+}
+.nova-light dialog,.nova-light .dialog-form{background:#fff!important;color:#17364c!important}
+.nova-light .dialog-head h2{color:#12354d!important}
+.nova-light .dialog-head .eyebrow{color:#17618a!important}
+.nova-light .close-button{background:#eaf1f7;color:#17364c;border:1px solid #b8cbd9}
+.nova-light .phase-picker button{background:#fff;color:#29445f;border-color:#b8cbd9}
+.nova-light .phase-picker button.chosen{background:#d8f4f7;color:#07536c;border-color:#168ba0}
+.nova-light .phase-note strong,.nova-light .update-builder-head strong{color:#153b61!important}
+.nova-light .phase-note span,.nova-light .upload-preview span,
+.nova-light .update-builder-head small{color:#405873!important}
+.nova-light .nova-search-result{color:#17364c}
+.nova-light .nova-search-result span{color:#405873}
+.nova-light .activity-mark,.nova-light .export-icon{background:#d7f5fa;color:#08718b}
+.nova-light .health-pill,.nova-light .priority-pill,.nova-light .status-pill,.nova-light .phase-pill{ text-shadow:none }
+.nova-light .empty-state{background:#f8fbfd!important;border-color:#aebfce!important}
+.nova-light .toast{background:#07516c!important;color:#fff!important}
+@media(max-width:760px){
+ .nova-light .nav-item{color:#17364c}
+ .nova-light .sidebar{background:linear-gradient(180deg,#e4f1fa,#d5e8f5)!important}
+}
