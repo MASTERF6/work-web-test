@@ -654,3 +654,104 @@ button,a,input,select,textarea{font-weight:600}
  .nova-light .nav-item{color:#17364c}
  .nova-light .sidebar{background:linear-gradient(180deg,#e4f1fa,#d5e8f5)!important}
 }
+
+
+/* FINAL LEGIBILITY PASS — page headers, labels and body copy */
+main.main .page .section-row{
+  background:linear-gradient(115deg,#102b45 0%,#142f49 100%)!important;
+  border:1px solid #426681!important;
+  border-left:4px solid #21c9e5!important;
+  border-radius:14px!important;
+  padding:18px 20px!important;
+  box-shadow:0 8px 24px #020b1680!important;
+  gap:18px!important;
+}
+main.main .page .section-row>div{min-width:0}
+main.main .page .section-row .eyebrow{
+  color:#65eaff!important;
+  font-size:13px!important;
+  line-height:1.45!important;
+  font-weight:900!important;
+  letter-spacing:1.6px!important;
+  text-shadow:0 1px 2px #00101c!important;
+}
+main.main .page .section-row h2{
+  color:#ffffff!important;
+  font-size:clamp(22px,2vw,28px)!important;
+  line-height:1.25!important;
+  font-weight:900!important;
+  letter-spacing:.1px!important;
+  text-shadow:0 2px 5px #0009!important;
+}
+main.main .page .section-row p{
+  color:#e0edf7!important;
+  font-size:15px!important;
+  line-height:1.6!important;
+  font-weight:650!important;
+  text-shadow:0 1px 3px #0008!important;
+}
+main.main .page .section-row .secondary-button{
+  color:#f4fbff!important;
+  background:#174765!important;
+  border:1px solid #62cce4!important;
+  font-weight:850!important;
+  text-shadow:none!important;
+}
+main.main .page :is(.eyebrow,.field-hint,.subtle,.recent-meta,.entry-info,
+.project-table-meta,.report-detail-meta,.report-file-meta small,
+.activity-main small,.activity-kind,.notification-card small,
+.deadline-alert-head small,.deadline-alert-item small){
+  font-weight:700!important;
+}
+main.main .page :is(p,small,label,th,td,.metric-copy,.detail-description){
+  text-shadow:0 1px 2px #0003;
+}
+main.main .page :is(.panel p,.recent-card p,.entry-card p,.settings-card p,
+.report-detail-item p,.project-update-card p,.activity-main p,
+.notification-note,.deadline-alert-item){
+  font-weight:600!important;
+  line-height:1.65!important;
+  color:#d7e6f2!important;
+}
+main.main .page :is(.panel h2,.panel h3,.recent-card h3,.entry-card h3,
+.settings-card h3,.activity-main strong,.notification-card strong){
+  color:#f5fbff!important;
+  font-weight:850!important;
+}
+
+/* Light theme counterpart: dark text on opaque light surfaces */
+.nova-light main.main .page .section-row{
+  background:linear-gradient(115deg,#ffffff 0%,#eaf5fb 100%)!important;
+  border:1px solid #9fb9cb!important;
+  border-left:4px solid #0789a7!important;
+  box-shadow:0 7px 20px #18364c16!important;
+}
+.nova-light main.main .page .section-row .eyebrow{
+  color:#075b78!important;text-shadow:none!important;font-weight:900!important
+}
+.nova-light main.main .page .section-row h2{
+  color:#102f48!important;text-shadow:none!important;font-weight:900!important
+}
+.nova-light main.main .page .section-row p{
+  color:#294b63!important;text-shadow:none!important;font-weight:700!important
+}
+.nova-light main.main .page .section-row .secondary-button{
+  color:#10425b!important;background:#e1f2f8!important;border:1px solid #8fb8cb!important
+}
+.nova-light main.main .page :is(.panel p,.recent-card p,.entry-card p,.settings-card p,
+.report-detail-item p,.project-update-card p,.activity-main p,
+.notification-note,.deadline-alert-item){
+  color:#29475d!important;text-shadow:none!important;font-weight:650!important
+}
+.nova-light main.main .page :is(.panel h2,.panel h3,.recent-card h3,.entry-card h3,
+.settings-card h3,.activity-main strong,.notification-card strong){
+  color:#12354d!important;font-weight:850!important;text-shadow:none!important
+}
+.nova-light main.main .page :is(p,small,label,th,td,.metric-copy,.detail-description){
+  text-shadow:none!important
+}
+@media(max-width:760px){
+ main.main .page .section-row{align-items:flex-start!important;padding:16px!important;flex-wrap:wrap}
+ main.main .page .section-row>button{width:100%}
+ main.main .page .section-row p{font-size:14px!important}
+}
