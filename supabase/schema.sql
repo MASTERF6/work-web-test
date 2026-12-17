@@ -71,6 +71,18 @@ drop policy if exists "Anyone can view updates" on public.project_updates;
 drop policy if exists "Owners create updates" on public.project_updates;
 drop policy if exists "Owners delete updates" on public.project_updates;
 
+-- Remove any leftover policies on these application tables. RLS policies are OR-combined,
+-- so an older permissive policy must not survive the migration.
+do $
+declare pol record;
+begin
+ for pol in select schemaname,tablename,policyname from pg_policies
+  where schemaname='public' and tablename in ('workspaces','workspace_members','projects','project_updates')
+ loop
+  execute format('drop policy if exists %I on %I.%I',pol.policyname,pol.schemaname,pol.tablename);
+ end loop;
+end $;
+
 drop policy if exists "Workspace members read workspace" on public.workspaces;
 create policy "Workspace members read workspace" on public.workspaces
 for select to authenticated using(public.is_workspace_member(id));
