@@ -102,6 +102,11 @@ async function refreshCloudState(allowImport=false){
    supabaseClient.from("project_updates").select("id,project_id,owner_id,data,created_at").order("created_at",{ascending:false})
   ]);if(p2.error)throw p2.error;if(u2.error)throw u2.error;cp=mapP(p2.data);ce=mapE(u2.data);
  }
+ const paths2=[...new Set(ce.map(e=>e.attachmentPath).filter(Boolean))];
+ if(paths2.length){
+  const signed2=await Promise.all(paths2.map(async path=>{const r=await supabaseClient.storage.from("one-pagers").createSignedUrl(path,3600);return [path,r.error?null:r.data?.signedUrl||null]}));
+  const urls2=new Map(signed2);ce=ce.map(e=>({...e,attachmentUrl:e.attachmentPath?urls2.get(e.attachmentPath)||"":""}));
+ }
  state={...state,projects:cp,entries:ce};saveState();renderAll();
 }
 async function cloudSaveProject(row,isNew){
