@@ -94,9 +94,9 @@ async function refreshCloudState(allowImport=false){
  if(shouldImport){
   const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
   const vp=mp.filter(p=>uuid.test(p.id));if(vp.length!==mp.length)toast("Some older local projects with invalid IDs were skipped.");
-  if(vp.length){const x=await supabaseClient.from("projects").insert(vp.map(p=>({id:p.id,owner_id:novaUserId,data:p})));if(x.error)throw x.error;}
+  if(vp.length){const x=await supabaseClient.from("projects").insert(vp.map(p=>({id:p.id,title:p.title,owner_id:novaUserId,data:p})));if(x.error)throw x.error;}
   const pids=new Set([...cp,...vp].map(p=>p.id)),ve=me.filter(e=>pids.has(e.projectId)&&uuid.test(e.id));
-  if(ve.length){const x=await supabaseClient.from("project_updates").insert(ve.map(e=>({id:e.id,project_id:e.projectId,owner_id:novaUserId,data:{...e,ownerId:novaUserId}})));if(x.error)throw x.error;}
+  if(ve.length){const x=await supabaseClient.from("project_updates").insert(ve.map(e=>({id:e.id,project_id:e.projectId,title:e.title||e.projectTitle||"Weekly report",owner_id:novaUserId,data:{...e,ownerId:novaUserId}})));if(x.error)throw x.error;}
   const [p2,u2]=await Promise.all([
    supabaseClient.from("projects").select("id,owner_id,data,created_at,updated_at").order("created_at",{ascending:false}),
    supabaseClient.from("project_updates").select("id,project_id,owner_id,data,created_at").order("created_at",{ascending:false})
@@ -111,9 +111,9 @@ async function refreshCloudState(allowImport=false){
 }
 async function cloudSaveProject(row,isNew){
  if(!novaCloudReady)throw new Error("Cloud is not connected.");
- if(isNew){const {error}=await supabaseClient.from("projects").insert({id:row.id,owner_id:novaUserId,data:row});if(error)throw error;}
+ if(isNew){const {error}=await supabaseClient.from("projects").insert({id:row.id,title:row.title,owner_id:novaUserId,data:row});if(error)throw error;}
  else{if(!ownProject(state.projects.find(p=>p.id===row.id)))throw new Error("You can edit only projects you created.");
-  const {data,error}=await supabaseClient.from("projects").update({data:row,updated_at:new Date().toISOString()}).eq("id",row.id).eq("owner_id",novaUserId).select("id");
+  const {data,error}=await supabaseClient.from("projects").update({title:row.title,data:row,updated_at:new Date().toISOString()}).eq("id",row.id).eq("owner_id",novaUserId).select("id");
   if(error)throw error;if(!data?.length)throw new Error("Project not found or you are not its owner.");}
 }
 async function cloudDeleteFiles(items){
@@ -134,7 +134,7 @@ async function cloudSaveReport(records,previous,file){
   const {error}=await supabaseClient.storage.from("one-pagers").upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});if(error)throw error;
   const signed=await supabaseClient.storage.from("one-pagers").createSignedUrl(path,3600);if(signed.error)throw signed.error;url=signed.data.signedUrl;}
  const saved=records.map(e=>({...e,ownerId:novaUserId,attachmentPath:path,attachmentUrl:url}));
- const ins=await supabaseClient.from("project_updates").insert(saved.map(e=>({id:e.id,project_id:e.projectId,owner_id:novaUserId,data:e})));if(ins.error)throw ins.error;
+ const ins=await supabaseClient.from("project_updates").insert(saved.map(e=>({id:e.id,project_id:e.projectId,title:e.title||e.projectTitle||"Weekly report",owner_id:novaUserId,data:e})));if(ins.error)throw ins.error;
  if(previous){const ids=previous.items.filter(ownEntry).map(e=>e.id);if(ids.length){const del=await supabaseClient.from("project_updates").delete().eq("owner_id",novaUserId).in("id",ids);if(del.error)throw del.error;}}
  return saved;
 }
