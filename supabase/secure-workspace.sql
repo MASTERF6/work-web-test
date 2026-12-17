@@ -32,6 +32,13 @@ alter table public.project_updates add column if not exists approval_note text n
 alter table public.project_updates add column if not exists reviewed_by uuid references auth.users(id);
 alter table public.project_updates add column if not exists reviewed_at timestamptz;
 
+-- Attach pre-existing records to the initial workspace. Access remains blocked
+-- until a user is explicitly added to workspace_members.
+update public.projects set workspace_id=(select id from public.workspaces order by created_at asc limit 1)
+where workspace_id is null;
+update public.project_updates u set workspace_id=(select id from public.workspaces order by created_at asc limit 1)
+where u.workspace_id is null;
+
 create index if not exists projects_workspace_idx on public.projects(workspace_id,created_at desc);
 create index if not exists updates_workspace_idx on public.project_updates(workspace_id,created_at desc);
 create index if not exists members_user_idx on public.workspace_members(user_id);
