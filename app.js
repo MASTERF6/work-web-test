@@ -59,8 +59,8 @@ function setConnection(message,connected=false){
   ?'<b>NOVA shared workspace</b><span>Live cloud data · Anyone with the link can view · You can edit and delete only records you created.</span>'
   :'<b>Local preview mode</b><span>'+esc(message||"Supabase is unavailable. Changes are saved only in this browser until the connection is restored.")+'</span>';}
 }
-function ownProject(p){return !!(novaUserId&&p&&p.ownerId===novaUserId)}
-function ownEntry(e){return !!(novaUserId&&e&&e.ownerId===novaUserId)}
+function ownProject(p){return !!(p&&(!novaCloudReady||(novaUserId&&p.ownerId===novaUserId)))}
+function ownEntry(e){return !!(e&&(!novaCloudReady||(novaUserId&&e.ownerId===novaUserId)))}
 function ownReport(g){return !!(g&&g.items.length&&g.items.every(ownEntry))}
 async function connectNOVA(){
  try{
