@@ -44,3 +44,33 @@
 .detail-grid small{font-size:8px;color:#91a0b2}
 .detail-grid strong{font-size:10px;color:#294d73;overflow-wrap:anywhere}
 @media(max-width:760px){.project-table-meta{font-size:8px}.detail-dialog .dialog-form{padding:16px}.detail-grid{gap:8px}}
+
+/* Weekly One Pager archive */
+.report-history-heading{margin-top:25px}
+.report-history-heading p{font-size:10px;color:#8294a8;margin:5px 0 0}
+.report-result-count{font-size:9px;color:#71869d;background:#eef4fb;border-radius:20px;padding:7px 10px;white-space:nowrap}
+.report-history-table{min-width:760px}
+.report-history-table td small{font-size:8px;color:#91a0b2}
+.report-count{display:inline-block;margin:2px 4px 2px 0;padding:5px 7px;border-radius:12px;font-size:8px;font-weight:800;white-space:nowrap}
+.highlight-count{background:#e7f7ef;color:#16865d}
+.lowlight-count{background:#fff4df;color:#a87512}
+.help-count{background:#eaf3ff;color:#2875c2}
+.report-detail-dialog{width:min(680px,calc(100% - 24px));max-width:680px}
+.report-detail-dialog .dialog-form{padding:22px}
+.report-detail-meta{font-size:9px;color:#8193a8;margin:5px 0 0}
+.report-file-meta{display:grid;gap:5px;padding:12px;background:#f5f8fc;border:1px solid #e5edf5;border-radius:9px}
+.report-file-meta strong{font-size:10px;color:#365777}
+.report-file-meta span{font-size:10px;color:#5e7690;overflow-wrap:anywhere}
+.report-file-meta small{font-size:8px;color:#91a0b2;line-height:1.5}
+.report-detail-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.report-detail-item{border:1px solid #e4ebf3;border-left:3px solid #287bd4;border-radius:9px;padding:11px;min-width:0}
+.report-detail-item.highlight{border-left-color:#20a56f}
+.report-detail-item.lowlight{border-left-color:#e4a72b}
+.report-detail-item.help{border-left-color:#4589df}
+.report-item-heading{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:9px;font-weight:800;color:#355779}
+.report-item-status{font-size:8px;background:#f0f3f7;color:#6e8198;padding:4px 7px;border-radius:12px}
+.report-detail-item p{font-size:10px;line-height:1.55;color:#5f7690;margin:10px 0}
+.report-detail-item>div:not(.report-item-heading){display:grid;gap:3px;margin-top:8px}
+.report-detail-item small{font-size:8px;color:#91a0b2}
+.report-detail-item strong{font-size:9px;color:#375878;overflow-wrap:anywhere}
+@media(max-width:760px){.report-detail-dialog .dialog-form{padding:15px}.report-detail-items{grid-template-columns:1fr}.report-history-heading{align-items:center}}
