@@ -70,7 +70,7 @@ async function connectNOVA(){
   let sr=await supabaseClient.auth.getSession();if(sr.error)throw sr.error;
   if(!sr.data.session){const signed=await supabaseClient.auth.signInAnonymously();if(signed.error)throw signed.error;}
   const auth=await supabaseClient.auth.getUser();if(auth.error||!auth.data.user)throw auth.error||new Error("Anonymous identity could not be created.");
-  novaUserId=auth.data.user.id;await refreshCloudState(true);novaCloudReady=true;setConnection("",true);
+  novaUserId=auth.data.user.id;novaCloudReady=true;await refreshCloudState(true);setConnection("",true);
  }catch(err){console.error("NOVA cloud connection:",err);novaCloudReady=false;setConnection(err.message||"Could not connect to Supabase.");}
 }
 async function refreshCloudState(allowImport=false){
