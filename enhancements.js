@@ -182,7 +182,7 @@ function renderSearch(){
  const input=$n("nova-global-search"),box=$n("nova-search-results");if(!input||!box)return;
  const q=input.value.trim();if(!q){box.classList.add("hidden");box.innerHTML="";return;}
  const rows=searchResults(q);box.classList.remove("hidden");
- box.innerHTML=rows.length?rows.map((r,i)=>'<button type="button" class="nova-search-result" data-search-action="'+r.action+'" data-search-id="'+escN(r.id)+'"><small>'+r.kind+'</small><strong>'+escN(r.title)+'</strong><span>'+escN(r.meta)+'</span></button>').join(""):'<div class="nova-search-empty">No matching projects or reports.</div>';
+ box.innerHTML='<div class="nova-search-results-head"><span>Search results</span><span>'+rows.length+' found</span></div>'+(rows.length?rows.map((r,i)=>'<button type="button" class="nova-search-result" data-search-action="'+r.action+'" data-search-id="'+escN(r.id)+'"><small>'+r.kind+'</small><strong>'+escN(r.title)+'</strong><span>'+escN(r.meta)+'</span></button>').join(""):'<div class="nova-search-empty"><strong>No matching results</strong><span>Try a project name, code, department, or One Pager update.</span></div>');
 }
 function exportCenterBindings(){
  const bind=(id,fn)=>{const el=$n(id);if(el&&!el.dataset.novaBound){el.dataset.novaBound="1";el.addEventListener("click",fn);}};
