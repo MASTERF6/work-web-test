@@ -45,3 +45,6 @@ Workspace membership tables remain available for a future managed-workspace mode
 
 
 Additional behavior: any visitor may add their own One Pager update items to an existing shared project. Each visitor can still edit or delete only their own update items. Project creation/edit/deletion remains restricted to the project owner.
+
+
+Last updated: public-link cloud sync foundation and private One Pager signed-URL refresh.
