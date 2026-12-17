@@ -1334,3 +1334,54 @@ body:not(.nova-light) .notification-card,body:not(.nova-light) .activity-row,bod
   .action-table td:nth-child(7),.action-table th:nth-child(7){width:140px!important;min-width:140px!important}
 }
 
+
+
+/* NOVA global search — final layout and theme pass */
+.topbar .top-actions{min-width:0;overflow:visible}
+.nova-search-wrap{
+ position:relative!important;display:flex!important;align-items:center!important;
+ flex:0 1 248px!important;width:248px!important;min-width:190px!important;max-width:280px!important;
+ height:46px!important;min-height:46px!important;padding:0 12px 0 38px!important;gap:0!important;
+ border:1px solid #4c7894!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#102d47,#0a2035)!important;
+ box-shadow:inset 0 1px 0 #ffffff0d,0 5px 16px #00101f35!important;
+ color:#9beeff!important;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.nova-search-wrap:focus-within{border-color:#45d9ef!important;box-shadow:0 0 0 3px #35d8ef24,0 8px 22px #00101f40!important}
+.nova-search-wrap>span{position:absolute!important;left:13px!important;top:50%!important;transform:translateY(-50%)!important;z-index:2!important;color:#83eafa!important;font-size:20px!important;line-height:1!important;pointer-events:none}
+.nova-search-wrap>input{display:block!important;width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;margin:0!important;padding:0 2px!important;border:0!important;border-radius:0!important;outline:none!important;background:transparent!important;color:#f4fbff!important;box-shadow:none!important;font:600 13px/1.3 'DM Sans',sans-serif!important}
+.nova-search-wrap>input::placeholder{color:#9ab3c5!important;opacity:1}
+.nova-search-wrap>input::-webkit-search-cancel-button{cursor:pointer;filter:grayscale(1) brightness(1.7)}
+.nova-search-results{position:absolute!important;top:calc(100% + 10px)!important;left:auto!important;right:0!important;width:min(390px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:min(440px,65vh)!important;overflow:auto!important;overscroll-behavior:contain;padding:8px!important;border:1px solid #426d88!important;border-radius:16px!important;background:#0b1c30!important;box-shadow:0 18px 48px #0009!important;z-index:120!important}
+.nova-search-results:not(.hidden){animation:novaSearchIn .16s ease-out}
+@keyframes novaSearchIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.nova-search-results-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 10px;border-bottom:1px solid #28465d;margin-bottom:5px;color:#a9c5d8;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.nova-search-results-head span:last-child{padding:3px 8px;border-radius:20px;background:#153b54;color:#8feeff;font-size:10px;letter-spacing:0}
+.nova-search-result{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;width:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:11px 12px!important;border:0!important;border-radius:10px!important;border-bottom:1px solid #203c52!important;background:transparent!important;color:#f1f8fc!important;text-align:left!important;white-space:normal!important;cursor:pointer!important;transition:background .15s ease,transform .15s ease}
+.nova-search-result:last-child{border-bottom:0!important}
+.nova-search-result:hover,.nova-search-result:focus-visible{background:#153a55!important;outline:none!important}
+.nova-search-result:focus-visible{box-shadow:inset 0 0 0 1px #50d9ee!important}
+.nova-search-result small{display:inline-flex!important;align-items:center!important;gap:5px!important;color:#79e7f5!important;font-size:10px!important;font-weight:800!important;letter-spacing:.08em!important;text-transform:uppercase!important}
+.nova-search-result strong{display:block!important;max-width:100%!important;color:#f4f9fc!important;font-size:13px!important;font-weight:700!important;line-height:1.4!important;overflow-wrap:anywhere}
+.nova-search-result span{display:block!important;max-width:100%!important;color:#a9c1d2!important;font-size:11px!important;line-height:1.4!important;overflow-wrap:anywhere}
+.nova-search-empty{display:grid;gap:5px;padding:22px 14px!important;color:#dceaf3!important;font-size:13px!important;text-align:center;line-height:1.5}
+.nova-search-empty strong{font-size:13px;color:#f2f8fc}
+.nova-search-empty span{font-size:11px;color:#9eb7c9}
+.nova-light .nova-search-wrap{background:#fff!important;border-color:#9bb5c6!important;color:#12647c!important;box-shadow:0 4px 14px #1d466014!important}
+.nova-light .nova-search-wrap:focus-within{border-color:#168ca8!important;box-shadow:0 0 0 3px #168ca81c!important}
+.nova-light .nova-search-wrap>span{color:#087b98!important}
+.nova-light .nova-search-wrap>input{background:transparent!important;color:#17364c!important}
+.nova-light .nova-search-wrap>input::placeholder{color:#647f91!important}
+.nova-light .nova-search-results{background:#fff!important;border-color:#b8cbd8!important;box-shadow:0 18px 42px #17364c26!important}
+.nova-light .nova-search-results-head{color:#587287;border-color:#e0eaf0}
+.nova-light .nova-search-results-head span:last-child{background:#e4f5f8;color:#08677e}
+.nova-light .nova-search-result{color:#17364c!important;border-color:#e7eef3!important}
+.nova-light .nova-search-result:hover,.nova-light .nova-search-result:focus-visible{background:#edf7fa!important}
+.nova-light .nova-search-result small{color:#087b98!important}
+.nova-light .nova-search-result strong{color:#17364c!important}
+.nova-light .nova-search-result span{color:#587287!important}
+.nova-light .nova-search-empty{color:#17364c!important}
+.nova-light .nova-search-empty strong{color:#17364c!important}
+.nova-light .nova-search-empty span{color:#647f91!important}
+@media(max-width:1100px){.nova-search-wrap{flex:1 1 240px!important;width:auto!important;max-width:360px!important}}
+@media(max-width:760px){.topbar .top-actions{overflow:visible!important}.nova-search-wrap{grid-column:1/-1!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0!important;height:46px!important}.nova-search-results{left:0!important;right:0!important;width:100%!important;max-width:100%!important;max-height:55vh!important}}
