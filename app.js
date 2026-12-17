@@ -152,7 +152,7 @@ function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt
 function money(v){return "$"+Number(v||0).toLocaleString("en-US",{maximumFractionDigits:0})}
 function date(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—"}
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2600)}
-function statusClass(s){return String(s||"").toLowerCase().trim().replace(/\\s+/g,"-").replace(/[^a-z0-9_-]/g,"")}
+function statusClass(s){return String(s||"").toLowerCase().trim().replace(/\s+/g,"-").replace(/[^a-z0-9_-]/g,"")}
 function updateTypeClass(v){return ["highlight","lowlight","help"].includes(v)?v:"highlight"}
 function priorityClass(v){const p=String(v||"Medium").toLowerCase();return ["low","medium","high","critical"].includes(p)?p:"medium"}
 function dashboardProjects(){const dept=$("department-filter")?.value||"all",period=$("period-filter")?.value||"all";return state.projects.filter(p=>!p.archived&&(dept==="all"||p.department===dept)&&(period==="all"||!p.startDate||p.startDate.slice(0,4)===period))}
