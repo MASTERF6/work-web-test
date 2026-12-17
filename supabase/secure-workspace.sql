@@ -73,7 +73,7 @@ drop policy if exists "Owners delete updates" on public.project_updates;
 
 -- Remove any leftover policies on these application tables. RLS policies are OR-combined,
 -- so an older permissive policy must not survive the migration.
-do $
+do $$
 declare pol record;
 begin
  for pol in select schemaname,tablename,policyname from pg_policies
@@ -81,7 +81,7 @@ begin
  loop
   execute format('drop policy if exists %I on %I.%I',pol.policyname,pol.schemaname,pol.tablename);
  end loop;
-end $;
+end $$;
 
 drop policy if exists "Workspace members read workspace" on public.workspaces;
 create policy "Workspace members read workspace" on public.workspaces
