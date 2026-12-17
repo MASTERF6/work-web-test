@@ -1,20 +1,25 @@
-# Work Improvement Dashboard
+# EOL AE Improvement Dashboard
 
-A responsive public workspace for improvement projects and One Pager updates (Highlight, Lowlight, Need Help).
+Frontend preview based on the supplied **Improvement Dashboard Workflow** PowerPoint.
 
-## Setup
-1. Create a Supabase project.
-2. In Supabase Authentication settings, enable **Anonymous Sign-ins**.
-3. Open SQL Editor and run all of `supabase/schema.sql`.
-4. Copy the project URL and the publishable (or legacy anon) key into `supabase-config.js`.
-5. In repository Settings → Pages, set the build and deployment source to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` handles deployment.
+## Current stage: frontend first
+The website currently uses browser local storage so the complete dashboard layout and interactions can be reviewed before database work begins.
 
-## Ownership and privacy
-- Visitors can read project cards and updates.
-- Each browser receives a Supabase anonymous-auth session; there is no visible email/password login.
-- Only the anonymous account that created a project can edit/delete it. Supabase RLS enforces this on the server, not just in the interface.
-- Clearing browser data or changing browser/device can lose the anonymous session, and therefore access to edit that user's projects. Add a recovery/account flow before using this for important business data.
-- One Pager bucket is public-read, so uploaded documents can be opened by anyone with the website or file URL. Do not upload confidential, personal, or restricted company information unless the workspace owner has approved public access.
+- Dashboard overview: Total Projects, On Track, Delayed, Cost Saving, Project Progress, Progress Trend, Project Timeline, and DMAIC Project Phase.
+- Project Improvement: Add, edit, search, filter, and delete project records.
+- Project registration fields: Project Code, Project Name, Short Description, DMAIC Phase, Department, Portfolio/Category, Project PIC, Priority, Start Date, Target Completion, Progress, Status, Cost Saving Target (USD), and Cost Saving Actual (USD).
+- Highlight, Lowlight, and Need Help: register One Pager records against a project.
+- One Pager title must exactly match the project title on the dashboard.
+- Responsive layout for desktop and mobile.
 
-## Project title rule
-The One Pager title is checked in the UI and by the database insert policy against the selected project title. When a project title changes, existing update titles are synchronized.
+## Preview data limitations
+- Project and One Pager metadata are stored only in the current browser using localStorage.
+- Uploaded One Pager files are not uploaded to a server in this preview stage; only the selected filename and file size are recorded.
+- Preview data is not shared with other users or devices and can be cleared from Settings.
+- Do not use this preview mode for confidential company data.
+
+## Final backend stage (not applied yet)
+After the frontend is approved, the Supabase schema, row-level security, storage bucket, and application integration will be prepared together. SQL is intentionally deferred until the dashboard layout and workflow are finalized.
+
+## Deployment
+GitHub Pages uses the workflow in `.github/workflows/pages.yml`. Repository Settings → Pages → Source should be set to **GitHub Actions**.
