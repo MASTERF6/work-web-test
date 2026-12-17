@@ -127,3 +127,5 @@ body.print-project #project-detail-dialog .dialog-form{max-height:none!important
 body.print-project #project-detail-dialog .dialog-actions,body.print-project #detail-print,body.print-project #detail-edit{display:none!important}
 body.print-project .project-detail-update-list{max-height:none!important;overflow:visible!important}
 }
+
+.deadline-kind{font-size:7px;letter-spacing:.4px;color:#8193a8}
