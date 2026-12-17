@@ -42,7 +42,7 @@ inner='<i class="timeline-bar '+cls+'" style="left:'+left.toFixed(1)+'%;width:'+
 cells+='<span class="timeline-cell '+(m===now.getMonth()?'today':'')+'">'+inner+'</span>';
 }
 const noDates=!start||!end||end<start;
-html+='<div class="timeline-row"><span class="timeline-name" title="'+esc(p.title)+'">'+esc(p.title)+'</span>'+cells+(noDates?'<span class="timeline-note">Set start and target dates</span>':'')+'</div>';
+html+='<div class="timeline-row"><span class="timeline-name" title="'+esc(p.title)+'">'+esc(p.title)+'</span>'+(noDates?'<span class="timeline-note">Set start and target dates</span>':cells)+'</div>';
 });
 $("timeline-table").innerHTML=html;
 }
