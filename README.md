@@ -25,3 +25,18 @@ After the frontend is approved, the Supabase schema, row-level security, storage
 
 ## Deployment
 GitHub Pages uses the workflow in `.github/workflows/pages.yml`. Repository Settings → Pages → Source should be set to **GitHub Actions**.
+
+## Secure backend rollout (December 2026)
+
+A secure shared-workspace foundation is in supabase/secure-workspace.sql.
+
+1. Run supabase/secure-workspace.sql in Supabase SQL Editor.
+2. Create the first NOVA account in Supabase Authentication (email/password).
+3. Copy the user's UUID from Authentication > Users.
+4. Replace USER_UUID in supabase/bootstrap-first-admin.sql and run it in SQL Editor.
+5. Add other registered accounts to workspace_members as member or manager. Never let browser users select their own role.
+6. One Pager files use a private bucket and paths formatted as workspace UUID / project UUID / report UUID / filename.
+
+Roles: admin manages membership, records, approvals and deletion; manager manages records, approvals and deletion; member creates/updates records but cannot approve or delete projects/files.
+
+The frontend still uses local preview storage until authenticated cloud-sync is completed. Do not enter real or confidential workplace data yet. Existing localStorage/IndexedDB preview records are not automatically uploaded. Never place a Supabase service_role key in this repository or browser code.
