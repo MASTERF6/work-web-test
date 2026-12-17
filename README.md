@@ -8,7 +8,7 @@ The website currently uses browser local storage so the complete dashboard layou
 - Dashboard overview: Total Projects, On Track, Delayed, Cost Saving, Project Progress, Progress Trend, Project Timeline, and DMAIC Project Phase.
 - Project Improvement: Add, edit, search, filter, and delete project records.
 - Project registration fields: Project Code, Project Name, Short Description, DMAIC Phase, Department, Portfolio/Category, Project PIC, Priority, Start Date, Target Completion, Progress, Status, Cost Saving Target (USD), and Cost Saving Actual (USD).
-- Highlight, Lowlight, and Need Help: register One Pager records against a project.
+- Highlight, Lowlight, and Need Help: upload one weekly One Pager and register multiple categorized update items against a project, including next steps, needed-from dates, and open/closed status.
 - One Pager title must exactly match the project title on the dashboard.
 - Responsive layout for desktop and mobile.
 
