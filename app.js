@@ -293,7 +293,7 @@ $("summary-highlights").textContent=state.entries.filter(e=>e.type==="highlight"
 $("summary-lowlights").textContent=state.entries.filter(e=>e.type==="lowlight"&&e.status!=="Closed").length;
 $("summary-help").textContent=state.entries.filter(e=>e.type==="help"&&e.status!=="Closed").length;
 const table=$("entries-table-body").closest("table");
-table.querySelector("thead tr").innerHTML="<th>PROJECT</th><th>"+kinds[page].label.toUpperCase()+" / UPDATE</th><th>NEXT STEP</th><th>STATUS</th><th>REPORT DATE</th><th>WEEK</th>";
+table.querySelector("thead tr").innerHTML="<th scope="col">PROJECT</th><th scope="col">"kinds[page].label.toUpperCase()"+" / UPDATE</th><th scope="col">OWNER / PIC</th><th scope="col">NEXT STEP</th><th scope="col">STATUS</th><th scope="col">REPORT DATE</th><th scope="col">WEEK</th>";
 $("entries-table-body").innerHTML=visible.length?visible.map(e=>{
 const p=state.projects.find(x=>x.id===e.projectId);
 return '<tr><td><strong>'+esc(p?.code||"—")+'</strong><br>'+esc(p?.title||e.projectTitle||"Project unavailable")+'</td><td>'+esc(e.summary||"—")+(e.resolutionNote?'<br><small class="resolution-preview">'+esc(e.resolutionNote)+'</small>':"")+'</td><td>'+esc(e.assignee||"—")+'</td><td>'+esc(e.nextStep||"—")+'</td><td><span class="status-pill '+statusClass(e.status||"Open")+'">'+esc(e.status||"Open")+'</span></td><td>'+date(e.reportDate||"")+'</td><td>'+esc(e.week||"—")+'</td></tr>';
