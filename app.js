@@ -96,7 +96,7 @@ async function refreshCloudState(allowImport=false){
   const vp=mp.filter(p=>uuid.test(p.id));if(vp.length!==mp.length)toast("Some older local projects with invalid IDs were skipped.");
   if(vp.length){const x=await supabaseClient.from("projects").insert(vp.map(p=>({id:p.id,title:p.title,owner_id:novaUserId,data:p})));if(x.error)throw x.error;}
   const pids=new Set([...cp,...vp].map(p=>p.id)),ve=me.filter(e=>pids.has(e.projectId)&&uuid.test(e.id));
-  if(ve.length){const x=await supabaseClient.from("project_updates").insert(ve.map(e=>({id:e.id,project_id:e.projectId,title:e.title||e.projectTitle||"Weekly report",owner_id:novaUserId,data:{...e,ownerId:novaUserId}})));if(x.error)throw x.error;}
+  if(ve.length){const x=await supabaseClient.from("project_updates").insert(ve.map(e=>({id:e.id,project_id:e.projectId,project_title:e.projectTitle||cp.find(p=>p.id===e.projectId)?.title||vp.find(p=>p.id===e.projectId)?.title||"Untitled project",owner_id:novaUserId,type:e.type||"highlight",title:e.title||e.projectTitle||"Weekly report",data:{...e,ownerId:novaUserId}})));if(x.error)throw x.error;}
   const [p2,u2]=await Promise.all([
    supabaseClient.from("projects").select("id,owner_id,data,created_at,updated_at").order("created_at",{ascending:false}),
    supabaseClient.from("project_updates").select("id,project_id,owner_id,data,created_at").order("created_at",{ascending:false})
