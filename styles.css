@@ -74,3 +74,7 @@
 .report-detail-item small{font-size:8px;color:#91a0b2}
 .report-detail-item strong{font-size:9px;color:#375878;overflow-wrap:anywhere}
 @media(max-width:760px){.report-detail-dialog .dialog-form{padding:15px}.report-detail-items{grid-template-columns:1fr}.report-history-heading{align-items:center}}
+
+.report-history-table .row-actions{gap:5px;flex-wrap:wrap}
+.report-history-table .row-actions button{padding:6px 8px;font-size:8px}
+@media(max-width:760px){.report-history-table .row-actions{min-width:130px}}
