@@ -134,7 +134,7 @@ async function cloudSaveReport(records,previous,file){
   const {error}=await supabaseClient.storage.from("one-pagers").upload(path,file,{upsert:true,contentType:file.type||"application/octet-stream"});if(error)throw error;
   const signed=await supabaseClient.storage.from("one-pagers").createSignedUrl(path,3600);if(signed.error)throw signed.error;url=signed.data.signedUrl;}
  const saved=records.map(e=>({...e,ownerId:novaUserId,attachmentPath:path,attachmentUrl:url}));
- const ins=await supabaseClient.from("project_updates").insert(saved.map(e=>({id:e.id,project_id:e.projectId,title:e.title||e.projectTitle||"Weekly report",owner_id:novaUserId,data:e})));if(ins.error)throw ins.error;
+ const ins=await supabaseClient.from("project_updates").insert(saved.map(e=>({id:e.id,project_id:e.projectId,project_title:e.projectTitle||state.projects.find(p=>p.id===e.projectId)?.title||"Untitled project",owner_id:novaUserId,type:e.type,title:e.title||e.projectTitle||"Weekly report",data:e})));if(ins.error)throw ins.error;
  if(previous){const ids=previous.items.filter(ownEntry).map(e=>e.id);if(ids.length){const del=await supabaseClient.from("project_updates").delete().eq("owner_id",novaUserId).in("id",ids);if(del.error)throw del.error;}}
  return saved;
 }
