@@ -78,3 +78,5 @@
 .report-history-table .row-actions{gap:5px;flex-wrap:wrap}
 .report-history-table .row-actions button{padding:6px 8px;font-size:8px}
 @media(max-width:760px){.report-history-table .row-actions{min-width:130px}}
+
+.update-item>label{display:grid;gap:5px;font-size:9px;font-weight:700;color:#58718c}.update-item>label input,.update-item>label textarea{border:1px solid #dce5ef;border-radius:7px;padding:8px;font-size:9px;background:#fff;color:#34516f;min-width:0}
