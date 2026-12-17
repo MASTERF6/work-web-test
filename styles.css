@@ -1463,3 +1463,196 @@ body.nova-insight-open{overflow:hidden}
  .nova-insight-footer{padding:12px 16px}
  .nova-insight-footer span{max-width:65%;line-height:1.4}
 }
+
+
+/* NOVA LIGHT MODE — comprehensive contrast and chart readability pass */
+.nova-light{
+  --nova-light-ink:#17364c;
+  --nova-light-muted:#49657a;
+  --nova-light-soft:#647f91;
+  --nova-light-line:#c7d6e1;
+  --nova-light-blue:#1769bd;
+}
+.nova-light .metric-project{
+  background:linear-gradient(115deg,#ffffff 0%,#eaf3ff 100%)!important;
+  border-color:#b7cde0!important;
+}
+.nova-light .metric-track{
+  background:linear-gradient(115deg,#ffffff 0%,#e8f7ef 100%)!important;
+  border-color:#b8dcca!important;
+}
+.nova-light .metric-delay{
+  background:linear-gradient(115deg,#ffffff 0%,#fff4dc 100%)!important;
+  border-color:#e7d2a4!important;
+}
+.nova-light .metric-saving{
+  background:linear-gradient(120deg,#51409a 0%,#725fc0 100%)!important;
+  border-color:#51409a!important;
+}
+.nova-light .metric-copy>span,
+.nova-light .metric-copy small,
+.nova-light .metric-side,
+.nova-light .saving-numbers small,
+.nova-light .saving-caption,
+.nova-light .saving-row,
+.nova-light .empty-small,
+.nova-light .subtle,
+.nova-light .chart-legend,
+.nova-light .legend,
+.nova-light .y-labels,
+.nova-light .x-labels,
+.nova-light .timeline-legend,
+.nova-light .timeline-head,
+.nova-light .timeline-row,
+.nova-light .phase-name,
+.nova-light .phase-percent{
+  color:var(--nova-light-muted)!important;
+  opacity:1!important;
+  text-shadow:none!important;
+}
+.nova-light .metric-copy strong,
+.nova-light .donut strong,
+.nova-light .saving-numbers b,
+.nova-light .phase-count{
+  color:#153b5c!important;
+  text-shadow:none!important;
+}
+.nova-light .metric-saving .metric-copy>span,
+.nova-light .metric-saving .metric-copy strong,
+.nova-light .metric-saving .metric-copy small,
+.nova-light .metric-saving .metric-side{
+  color:#fff!important;
+}
+.nova-light .metric-saving .metric-copy>span em{
+  color:#fff!important;background:#ffffff2b!important;
+}
+.nova-light .metric-icon{box-shadow:0 3px 9px #17364c20!important}
+.nova-light .saving-meter{background:#ffffff55!important}
+.nova-light .saving-meter i{background:#ffe58a!important}
+
+.nova-light .donut{
+  background:conic-gradient(var(--green) 0%,#d8e2ea 0)!important;
+  box-shadow:inset 0 0 0 1px #c5d4df;
+}
+.nova-light .donut:before{background:#fff!important}
+.nova-light .donut strong{color:#153b5c!important}
+.nova-light .donut small{color:#49657a!important}
+.nova-light .legend b{color:#17364c!important}
+.nova-light .green-dot{background:#087c50!important}
+.nova-light .yellow-dot{background:#a86b00!important}
+.nova-light .gray-dot{background:#7c8d9b!important}
+.nova-light .target-callout{
+  background:#e2f5eb!important;color:#075c40!important;
+  border:1px solid #a8d8bd!important;
+}
+.nova-light .target-callout strong{color:#075c40!important}
+.nova-light .target-callout small{color:#286b53!important}
+
+.nova-light .chart-area svg{overflow:visible}
+.nova-light .grid-lines path{
+  stroke:#d4e0e9!important;stroke-width:1.15!important;stroke-dasharray:3 3;
+}
+.nova-light .chart-line{stroke:#1769bd!important;stroke-width:3!important}
+.nova-light .chart-area-fill{fill:#2479e8!important;fill-opacity:.13!important}
+.nova-light .chart-point{fill:#fff!important;stroke:#1769bd!important;stroke-width:2.5!important}
+.nova-light .chart-legend{color:#49657a!important}
+.nova-light .chart-legend b{color:#17364c!important}
+
+.nova-light .saving-numbers strong{color:#55419c!important}
+.nova-light .saving-numbers b{color:#17364c!important}
+.nova-light .saving-track{background:#e1e7ef!important;border:1px solid #c6d2de!important}
+.nova-light .saving-track i{background:linear-gradient(90deg,#5b49a8,#8a78d2)!important}
+.nova-light .saving-caption b{color:#805400!important}
+.nova-light .saving-list-head{color:#49657a!important;border-color:#d9e3eb!important}
+.nova-light .saving-row{color:#36566d!important}
+.nova-light .saving-row strong{color:#17364c!important}
+.nova-light .saving-row .mini-progress{background:#e3e9f0!important}
+.nova-light .mini-progress i{background:#7462bd!important}
+
+.nova-light .timeline-head{
+  background:#eaf1f7!important;color:#294b63!important;
+  border-bottom:1px solid #c5d4df!important;
+}
+.nova-light .timeline-row{
+  color:#36566d!important;border-bottom:1px solid #e0e8ee!important;
+}
+.nova-light .timeline-cell{border-left-color:#d8e2e9!important}
+.nova-light .timeline-bar{background:#138454!important}
+.nova-light .timeline-bar.delayed{background:#bd7900!important}
+.nova-light .legend-bar{background:#138454!important}
+.nova-light .legend-bar.pale{background:#70bd98!important}
+.nova-light .today-line{border-left-color:#1769bd!important}
+.nova-light .view-switch{background:#eaf0f5!important;border:1px solid #d0dce5!important}
+.nova-light .view-switch button{color:#49657a!important}
+.nova-light .view-switch button.selected{
+  background:#fff!important;color:#145da3!important;
+  border:1px solid #b8cde0!important;box-shadow:0 1px 4px #17364c20!important;
+}
+
+.nova-light .phase-row{color:#17364c!important}
+.nova-light .phase-letter{
+  background:#dcecff!important;color:#145da3!important;
+  border:1px solid #b6d1ec!important;
+}
+.nova-light .phase-track{background:#e0e8ef!important;border:1px solid #cbd8e2!important}
+.nova-light .phase-track i{background:#1769bd!important}
+.nova-light .phase-name{color:#36566d!important}
+.nova-light .phase-count{color:#17364c!important}
+.nova-light .phase-percent{color:#49657a!important}
+.nova-light .dmaic-tag{background:#e3efff!important;color:#155b9d!important;border:1px solid #c1d7f0!important}
+
+.nova-light .status-pill.on-track{background:#e0f4e9!important;color:#086541!important;border-color:#8fc9a8!important}
+.nova-light .status-pill.delayed{background:#fff1d2!important;color:#805000!important;border-color:#e4c27b!important}
+.nova-light .status-pill.completed{background:#e5efff!important;color:#15589a!important;border-color:#a9c7ed!important}
+.nova-light .status-pill.in-progress{background:#e3f1ff!important;color:#155b9d!important;border-color:#a9cbed!important}
+.nova-light .status-pill.not-started{background:#edf1f4!important;color:#4d6274!important;border-color:#c2ced8!important}
+.nova-light .priority-pill.priority-low{background:#e2f4eb!important;color:#086541!important;border-color:#9acfb1!important}
+.nova-light .priority-pill.priority-medium{background:#e6f0ff!important;color:#155b9d!important;border-color:#b1cbed!important}
+.nova-light .priority-pill.priority-high{background:#fff2d9!important;color:#805000!important;border-color:#e7c98d!important}
+.nova-light .priority-pill.priority-critical{background:#ffeaec!important;color:#982c3d!important;border-color:#e6aeb7!important}
+.nova-light .health-pill{background:#edf3f8!important;color:#294b63!important;border-color:#c2d2df!important}
+
+.nova-light .analytics-row{
+  color:#36566d!important;border-bottom:1px solid #e0e8ee!important;
+}
+.nova-light .analytics-row b{color:#153b5c!important}
+.nova-light .analytics-kpis article,
+.nova-light .entry-summary-card,
+.nova-light .notification-card,
+.nova-light .activity-row,
+.nova-light .approval-card,
+.nova-light .team-card,
+.nova-light .export-card{
+  color:#17364c!important;border-color:#bdcfdd!important;
+}
+.nova-light .calendar-day{
+  background:#fff!important;color:#17364c!important;border-color:#d2dee7!important;
+}
+.nova-light .calendar-day.muted{background:#f1f5f8!important;color:#718596!important}
+.nova-light .calendar-weekday{color:#36566d!important}
+.nova-light .calendar-event.project{
+  background:#e3f0ff!important;color:#155b9d!important;border-left:3px solid #1769bd!important;
+}
+.nova-light .project-category{color:#49657a!important}
+.nova-light .empty-state{color:#49657a!important}
+.nova-light .link-button{color:#145da3!important}
+.nova-light .primary-button{background:linear-gradient(100deg,#2479df,#155ebd)!important;color:#fff!important}
+.nova-light .secondary-button{background:#e8f0f6!important;color:#234a66!important;border-color:#a9bdcd!important}
+.nova-light .icon-button{background:#fff!important;color:#174b78!important;border:1px solid #b8cad8!important}
+.nova-light .top-select{background:#fff!important;color:#234a66!important;border-color:#b8cad8!important}
+.nova-light .top-select select{color:#234a66!important}
+.nova-light .last-update,.nova-light .last-update strong{color:#36566d!important}
+.nova-light .heading .eyebrow{color:#17618a!important}
+.nova-light .panel-title h2{color:#17364c!important}
+.nova-light .panel-title .subtle{color:#49657a!important}
+.nova-light .table-tools input,.nova-light .table-tools select,
+.nova-light .entry-tools input,.nova-light .entry-tools select,
+.nova-light .action-tools input,.nova-light .action-tools select{
+  background:#fff!important;color:#17364c!important;border-color:#aebfce!important;
+}
+.nova-light input::placeholder,.nova-light textarea::placeholder{color:#657f92!important;opacity:1}
+.nova-light .dialog-actions{border-color:#d6e1e9!important}
+.nova-light .toast{background:#07516c!important;color:#fff!important}
+.nova-light .nova-insight-bar-row,
+.nova-light .nova-insight-kpis article,
+.nova-light .nova-insight-table tr{color:#17364c!important}
