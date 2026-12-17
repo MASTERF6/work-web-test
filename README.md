@@ -19,20 +19,13 @@ Do not use confidential workplace information until access controls, retention, 
 ## Deployment
 GitHub Pages uses the workflow in `.github/workflows/pages.yml`. Repository Settings → Pages → Source should be set to **GitHub Actions**.
 
-## Secure backend rollout (December 2026)
+## Managed-workspace features (future mode)
 
-A secure shared-workspace foundation is in supabase/secure-workspace.sql.
+The repository also contains `supabase/secure-workspace.sql` and `supabase/bootstrap-first-admin.sql` for a future role-managed deployment. They are not the active access model for the current public-link NOVA app.
 
-1. Run supabase/secure-workspace.sql in Supabase SQL Editor.
-2. Create the first NOVA account in Supabase Authentication (email/password).
-3. Copy the user's UUID from Authentication > Users.
-4. Replace USER_UUID in supabase/bootstrap-first-admin.sql and run it in SQL Editor.
-5. Add other registered accounts to workspace_members as member or manager. Never let browser users select their own role.
-6. One Pager files use a private bucket and paths formatted as workspace UUID / project UUID / report UUID / filename.
+The active app uses anonymous identities, not manually created email/password accounts. Role-based approvals are therefore read-only/disabled in public mode. Do not run the bootstrap admin script for the current public-link setup.
 
-Roles: admin manages membership, records, approvals and deletion; manager manages records, approvals and deletion; member creates/updates records but cannot approve or delete projects/files.
-
-The frontend still uses local preview storage until authenticated cloud-sync is completed. Do not enter real or confidential workplace data yet. Existing localStorage/IndexedDB preview records are not automatically uploaded. Never place a Supabase service_role key in this repository or browser code.
+Never place a Supabase service_role key in this repository or browser code.
 
 ## Supabase setup
 
@@ -47,4 +40,4 @@ Workspace membership tables remain available for a future managed-workspace mode
 Additional behavior: any visitor may add their own One Pager update items to an existing shared project. Each visitor can still edit or delete only their own update items. Project creation/edit/deletion remains restricted to the project owner.
 
 
-Last updated: public-link cloud sync foundation and private One Pager signed-URL refresh.
+Last updated: public-link cloud sync, required database title mapping, private One Pager signed URLs, and anonymous-mode approval limitations.
