@@ -7,7 +7,7 @@ A responsive public workspace for improvement projects and One Pager updates (Hi
 2. In Supabase Authentication settings, enable **Anonymous Sign-ins**.
 3. Open SQL Editor and run all of `supabase/schema.sql`.
 4. Copy the project URL and the publishable (or legacy anon) key into `supabase-config.js`.
-5. Enable GitHub Pages for the `main` branch, root folder.
+5. In repository Settings → Pages, set the build and deployment source to **GitHub Actions**. The workflow in `.github/workflows/pages.yml` handles deployment.
 
 ## Ownership and privacy
 - Visitors can read project cards and updates.
