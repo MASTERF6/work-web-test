@@ -1385,3 +1385,81 @@ body:not(.nova-light) .notification-card,body:not(.nova-light) .activity-row,bod
 .nova-light .nova-search-empty span{color:#647f91!important}
 @media(max-width:1100px){.nova-search-wrap{flex:1 1 240px!important;width:auto!important;max-width:360px!important}}
 @media(max-width:760px){.topbar .top-actions{overflow:visible!important}.nova-search-wrap{grid-column:1/-1!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0!important;height:46px!important}.nova-search-results{left:0!important;right:0!important;width:100%!important;max-width:100%!important;max-height:55vh!important}}
+
+
+/* Clickable dashboard insights and professional drill-down modal */
+.nova-clickable{cursor:pointer;position:relative;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.nova-clickable:after{content:"↗";position:absolute;right:13px;top:12px;font-size:14px;color:#82dff0;opacity:.72}
+.nova-clickable:hover,.nova-clickable:focus-visible{transform:translateY(-3px);border-color:#46c9df!important;box-shadow:0 14px 34px #001a2c65,0 0 0 2px #3dd9ed1b!important;outline:none}
+.nova-clickable-panel{cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease}
+.nova-clickable-panel:hover{border-color:#4b91ad!important;box-shadow:0 14px 34px #001a2c55,0 0 0 1px #43cce31a!important}
+.nova-insight-backdrop{position:fixed;inset:0;z-index:5000;display:grid;place-items:center;padding:22px;background:#020b16bd;backdrop-filter:blur(8px)}
+.nova-insight-backdrop.hidden{display:none!important}
+.nova-insight-dialog{width:min(980px,100%);max-height:min(90vh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #416b87;border-radius:20px;background:#0b1d30;color:#eaf5fc;box-shadow:0 28px 90px #000b}
+.nova-insight-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:24px 26px 18px;border-bottom:1px solid #29465e;background:linear-gradient(120deg,#102c47,#0b1d30)}
+.nova-insight-header .eyebrow{font-size:10px;letter-spacing:.14em;color:#7fe6f2;font-weight:800}
+.nova-insight-header h2{margin:7px 0 5px;font:800 23px/1.25 'Manrope',sans-serif;color:#f5fbff}
+.nova-insight-header p{margin:0;color:#a9c1d3;font-size:13px;line-height:1.5}
+.nova-insight-close{width:38px;height:38px;flex:none;border:1px solid #41657d;border-radius:11px;background:#16334b;color:#f4fbff;font-size:25px;line-height:1;cursor:pointer}
+.nova-insight-close:hover{background:#204965;border-color:#5ad7e9}
+.nova-insight-body{padding:22px 26px;overflow:auto;min-height:0}
+.nova-insight-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.nova-insight-kpis article{min-width:0;padding:15px;border:1px solid #2e526d;border-radius:13px;background:linear-gradient(145deg,#102b44,#0d2237)}
+.nova-insight-kpis small{display:block;color:#a8c1d3;font-size:11px;line-height:1.4}
+.nova-insight-kpis strong{display:block;margin-top:8px;color:#f3fbff;font:800 clamp(18px,2.2vw,25px)/1.2 'Manrope',sans-serif;overflow-wrap:anywhere}
+.nova-insight-section{margin-top:20px}
+.nova-insight-section-title{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.nova-insight-section-title h3{margin:0;color:#eff8fd;font-size:14px;font-weight:800}
+.nova-insight-section-title span{color:#8daec4;font-size:11px}
+.nova-insight-bars{display:grid;gap:12px;padding:16px;border:1px solid #294a63;border-radius:14px;background:#0e2439}
+.nova-insight-bar-row{min-width:0}
+.nova-insight-bar-label{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;color:#c8dbe8;font-size:12px}
+.nova-insight-bar-label span{min-width:0;overflow-wrap:anywhere}
+.nova-insight-bar-label strong{flex:none;color:#f1f8fc;font-size:12px}
+.nova-insight-track{height:9px;overflow:hidden;border-radius:20px;background:#203d53}
+.nova-insight-track i{display:block;height:100%;min-width:0;border-radius:20px;background:linear-gradient(90deg,#168fb9,#53e1e8);box-shadow:0 0 12px #35cbe855}
+.nova-insight-table-wrap{overflow:auto;border:1px solid #294a63;border-radius:13px}
+.nova-insight-table{width:100%;border-collapse:collapse;min-width:560px}
+.nova-insight-table th,.nova-insight-table td{padding:11px 13px;text-align:left;border-bottom:1px solid #29465d;font-size:12px}
+.nova-insight-table th{color:#9fb9ca;background:#102a42;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.nova-insight-table td{color:#c7dbe8}
+.nova-insight-table tr:last-child td{border-bottom:0}
+.nova-insight-project-link{padding:0;border:0;background:transparent;color:#8feafa;font:700 12px 'DM Sans',sans-serif;text-align:left;cursor:pointer}
+.nova-insight-project-link:hover{text-decoration:underline}
+.nova-insight-table td small{display:block;margin-top:3px;color:#88a5ba;font-size:10px}
+.nova-insight-status{display:inline-block;padding:4px 8px;border:1px solid #45647a;border-radius:20px;white-space:nowrap}
+.nova-insight-empty{padding:14px;color:#a9c1d3;font-size:12px}
+.nova-insight-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 26px;border-top:1px solid #29465e;color:#8daabd;font-size:11px}
+body.nova-insight-open{overflow:hidden}
+.nova-light .nova-insight-dialog{background:#f7fbfe;color:#17364c;border-color:#b6ccd9}
+.nova-light .nova-insight-header{background:linear-gradient(120deg,#e6f4fa,#fff);border-color:#d4e3ec}
+.nova-light .nova-insight-header h2{color:#12354d}
+.nova-light .nova-insight-header p,.nova-light .nova-insight-kpis small{color:#557286}
+.nova-light .nova-insight-close{background:#eaf4f8;color:#17364c;border-color:#b7cedc}
+.nova-light .nova-insight-kpis article{background:linear-gradient(145deg,#fff,#eff7fb);border-color:#c6d9e5}
+.nova-light .nova-insight-kpis strong{color:#12354d}
+.nova-light .nova-insight-section-title h3{color:#17364c}
+.nova-light .nova-insight-section-title span{color:#647f91}
+.nova-light .nova-insight-bars{background:#fff;border-color:#d0e0e9}
+.nova-light .nova-insight-bar-label{color:#36566d}
+.nova-light .nova-insight-bar-label strong{color:#17364c}
+.nova-light .nova-insight-track{background:#e3edf3}
+.nova-light .nova-insight-table-wrap{border-color:#d0e0e9}
+.nova-light .nova-insight-table th{background:#edf5f9;color:#557286;border-color:#dbe7ee}
+.nova-light .nova-insight-table td{color:#36566d;border-color:#e2ebf0}
+.nova-light .nova-insight-project-link{color:#087b98}
+.nova-light .nova-insight-table td small{color:#6a8496}
+.nova-light .nova-insight-status{border-color:#b8ccd8}
+.nova-light .nova-insight-empty{color:#557286}
+.nova-light .nova-insight-footer{border-color:#d4e3ec;color:#647f91}
+@media(max-width:700px){
+ .nova-insight-backdrop{padding:8px;align-items:end}
+ .nova-insight-dialog{max-height:94vh;border-radius:17px}
+ .nova-insight-header{padding:18px 16px 14px}
+ .nova-insight-header h2{font-size:19px}
+ .nova-insight-body{padding:16px}
+ .nova-insight-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .nova-insight-kpis article{padding:12px}
+ .nova-insight-footer{padding:12px 16px}
+ .nova-insight-footer span{max-width:65%;line-height:1.4}
+}
