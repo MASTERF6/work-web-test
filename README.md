@@ -42,3 +42,6 @@ The frontend still uses local preview storage until authenticated cloud-sync is 
 4. Keep only the publishable/anon key in `supabase-config.js`. Never expose a service_role key.
 
 Workspace membership tables remain available for a future managed-workspace mode, but the current public-link app does not require manual user creation or workspace membership.
+
+
+Additional behavior: any visitor may add their own One Pager update items to an existing shared project. Each visitor can still edit or delete only their own update items. Project creation/edit/deletion remains restricted to the project owner.
