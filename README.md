@@ -1,4 +1,4 @@
-# EOL AE Improvement Dashboard
+# Nova Improvement Dashboard
 
 Frontend preview based on the supplied **Improvement Dashboard Workflow** PowerPoint.
 
