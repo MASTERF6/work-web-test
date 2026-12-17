@@ -525,3 +525,14 @@ a{color:#70e8f6}
 .nova-light .notification-note{background:#fff;color:#48677d;border-color:#c5d8e5}
 @media(max-width:1000px){.export-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nova-search-wrap{min-width:150px}}
 @media(max-width:760px){.nova-search-wrap{min-width:120px;height:40px}.nova-search-wrap input{font-size:12px}.export-grid{grid-template-columns:1fr}.activity-toolbar{flex-direction:column}.activity-row{align-items:flex-start}.activity-kind{display:none}}
+
+
+/* Action priority levels */
+.priority-pill{display:inline-flex;align-items:center;justify-content:center;min-width:72px;padding:5px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.02em;border:1px solid transparent;white-space:nowrap}
+.priority-pill.priority-low{background:#e7f6ef;color:#13734d;border-color:#b8e6d0}
+.priority-pill.priority-medium{background:#eaf3ff;color:#2468ad;border-color:#c5dcf6}
+.priority-pill.priority-high{background:#fff2d9;color:#9a6508;border-color:#f0d49b}
+.priority-pill.priority-critical{background:#ffeaec;color:#a52f42;border-color:#f0bac2}
+.update-item-bottom{align-items:end;flex-wrap:wrap}
+.update-item-bottom label{min-width:105px}
+@media(max-width:760px){.update-item-bottom label{min-width:calc(50% - 6px)}}
