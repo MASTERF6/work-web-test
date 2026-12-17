@@ -463,3 +463,29 @@ a{color:#70e8f6}
  .panel:hover,.metric:hover,.recent-card:hover,.entry-card:hover{transform:translateY(-2px);border-color:#4386a8;box-shadow:0 16px 36px #0005,0 0 18px #18b9d414}
  .primary-button:hover{filter:brightness(1.12);box-shadow:0 0 24px #14bde65c}
 }
+
+
+/* Sidebar category/navigation scroll area */
+.sidebar{overflow:hidden}
+#nav{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  scrollbar-color:#39dff0 #102b43;
+  padding:8px 7px 14px 0;
+  margin:18px -5px 14px 0;
+  scroll-behavior:smooth;
+}
+#nav::-webkit-scrollbar{width:8px}
+#nav::-webkit-scrollbar-track{background:#0a1e32;border-radius:20px}
+#nav::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#32e5f3,#168cff);border:2px solid #0a1e32;border-radius:20px}
+#nav::-webkit-scrollbar-thumb:hover{background:#8af6ff}
+#nav .nav-item{flex:0 0 auto}
+.sidebar-foot{flex:0 0 auto;background:linear-gradient(180deg,#08192b00,#08192b 24%);padding-top:12px}
+@media(max-width:760px){
+  #nav{margin-top:10px;padding-right:2px}
+  #nav::-webkit-scrollbar{width:5px}
+}
