@@ -117,8 +117,11 @@ drop policy if exists "Members create updates" on public.project_updates;
 create policy "Members create updates" on public.project_updates
 for insert to authenticated with check(
  public.has_workspace_role(workspace_id,array['admin','manager','member']) and owner_id=auth.uid()
- and exists(select 1 from public.projects p where p.id=project_id
- and p.workspace_id=workspace_id and p.title=project_title and p.title=title)
+ and exists(
+  select 1 from public.projects p
+  where p.id=public.project_updates.project_id
+    and p.workspace_id=public.project_updates.workspace_id
+ )
 );
 drop policy if exists "Members update updates" on public.project_updates;
 create policy "Members update updates" on public.project_updates
