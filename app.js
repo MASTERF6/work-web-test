@@ -13,9 +13,47 @@ async function clearAttachments(){try{const db=await openAttachmentDB();await ne
 function releaseAttachmentUrl(){if(activeAttachmentUrl){URL.revokeObjectURL(activeAttachmentUrl);activeAttachmentUrl=null}}
 async function previewAttachment(id,name="One Pager"){try{const record=await getAttachment(id);if(!record?.file){toast("Attachment is not stored in this browser. Upload it again to attach a local copy.");return}releaseAttachmentUrl();activeAttachmentUrl=URL.createObjectURL(record.file);$("attachment-preview-title").textContent=record.name||name;$("attachment-preview-download").href=activeAttachmentUrl;$("attachment-preview-download").download=record.name||"one-pager";const type=record.type||record.file.type||"";if(type==="application/pdf"||/\.pdf$/i.test(record.name))$("attachment-preview-content").innerHTML='<iframe title="One Pager PDF preview" src="'+activeAttachmentUrl+'"></iframe>';else if(type.startsWith("image/")||/\.(png|jpe?g)$/i.test(record.name))$("attachment-preview-content").innerHTML='<img alt="One Pager preview" src="'+activeAttachmentUrl+'">';else $("attachment-preview-content").innerHTML='<div class="attachment-unavailable"><strong>File ready to open</strong><p>This file type cannot be displayed directly in the browser preview. Use the button below to open or download it.</p></div>';$("attachment-preview-dialog").showModal()}catch(err){console.error(err);toast("Could not open the saved attachment.")}}
 function exportPreviewBackup(){const payload={format:"nova-preview-backup",version:1,exportedAt:new Date().toISOString(),projects:state.projects,entries:state.entries};const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nova-workspace-backup-"+new Date().toISOString().slice(0,10)+".json";a.click();URL.revokeObjectURL(url);toast("Data backup exported. Attachments are not included.")}
-async function importPreviewBackup(file){try{const data=JSON.parse(await file.text());if(data.format!=="nova-preview-backup"||!Array.isArray(data.projects)||!Array.isArray(data.entries))throw new Error("Invalid backup");if(!confirm("Import "+data.projects.length+" projects and "+data.entries.length+" update items? Current preview data will be replaced."))return;void clearAttachments();state={projects:data.projects,entries:data.entries};saveState();renderAll();toast("Data restored. Reattach files if needed.")}catch(err){console.error(err);toast("Backup file is invalid or cannot be read.")}}
-function exportActionCSV(){const rows=state.entries.filter(e=>(e.type==="lowlight"||e.type==="help")&&(e.status||"Open")!=="Closed").sort((a,b)=>String(a.neededFrom||"9999").localeCompare(String(b.neededFrom||"9999")));const cols=["Project Code","Project Title","Category","Update","Owner / PIC","Needed By","Next Step","Status","Report Date","Week"];const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const lines=[cols,...rows.map(e=>{const p=state.projects.find(x=>x.id===e.projectId);return[p?.code,p?.title,e.type==="help"?"Need Help":"Lowlight",e.summary,e.assignee,e.neededFrom,e.nextStep,e.status||"Open",e.reportDate,e.week]})].map(r=>r.map(q).join(",")).join("\\r\\n");const blob=new Blob(["\\uFEFF"+lines],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="nova-open-actions-"+new Date().toISOString().slice(0,10)+".csv";a.click();URL.revokeObjectURL(url);toast(rows.length+" open actions exported.")}function loadState(){try{return JSON.parse(localStorage.getItem(KEY))||{projects:[],entries:[]}}catch{return{projects:[],entries:[]}}}
-function saveState(){localStorage.setItem(KEY,JSON.stringify(state));$("last-update").textContent=new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});}
+function validatePreviewBackup(data){
+if(!data||data.format!=="nova-preview-backup"||!Array.isArray(data.projects)||!Array.isArray(data.entries))throw new Error("Invalid backup structure");
+if(data.projects.length>5000||data.entries.length>30000)throw new Error("Backup exceeds safe record limits");
+const projectIds=new Set(),projectCodes=new Set();
+for(const p of data.projects){
+if(!p||typeof p!=="object"||typeof p.id!=="string"||!p.id||typeof p.code!=="string"||!p.code.trim()||typeof p.title!=="string"||!p.title.trim())throw new Error("A project is missing its ID, code, or title");
+if(projectIds.has(p.id)||projectCodes.has(p.code.trim().toLowerCase()))throw new Error("Duplicate project ID or code");
+projectIds.add(p.id);projectCodes.add(p.code.trim().toLowerCase());
+if(!Number.isFinite(Number(p.progress??0))||Number(p.progress??0)<0||Number(p.progress??0)>100)throw new Error("Invalid project progress");
+}
+const entryIds=new Set();
+for(const e of data.entries){
+if(!e||typeof e!=="object"||typeof e.id!=="string"||!e.id||typeof e.projectId!=="string"||!projectIds.has(e.projectId)||typeof e.summary!=="string"||!e.summary.trim()||!["highlight","lowlight","help"].includes(e.type))throw new Error("An update item has invalid or missing fields");
+if(entryIds.has(e.id))throw new Error("Duplicate update item ID");
+entryIds.add(e.id);
+if(e.status==="Closed"&&!String(e.resolutionNote||"").trim())throw new Error("A closed item is missing its resolution note");
+}
+return true;
+}
+async function importPreviewBackup(file){
+try{
+const data=JSON.parse(await file.text());validatePreviewBackup(data);
+if(!confirm("Import "+data.projects.length+" projects and "+data.entries.length+" update items? Current preview data will be replaced."))return;
+const previous=state;state={projects:data.projects,entries:data.entries};
+if(!saveState()){state=previous;return}
+await clearAttachments();renderAll();toast("Data restored. Reattach files if needed.");
+}catch(err){console.error(err);toast("Backup rejected: "+(err.message||"file cannot be read."))}
+}
+function exportActionCSV(){
+const rows=state.entries.filter(e=>(e.type==="lowlight"||e.type==="help")&&(e.status||"Open")!=="Closed").sort((a,b)=>String(a.neededFrom||"9999").localeCompare(String(b.neededFrom||"9999")));
+const cols=["Project Code","Project Title","Category","Update","Owner / PIC","Needed By","Next Step","Status","Report Date","Week"];
+const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+const lines=[cols,...rows.map(e=>{const p=state.projects.find(x=>x.id===e.projectId);return[p?.code,p?.title,e.type==="help"?"Need Help":"Lowlight",e.summary,e.assignee,e.neededFrom,e.nextStep,e.status||"Open",e.reportDate,e.week]})].map(r=>r.map(q).join(",")).join("\r\n");
+const blob=new Blob(["\uFEFF"+lines],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+a.href=url;a.download="nova-open-actions-"+new Date().toISOString().slice(0,10)+".csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast(rows.length+" open actions exported.")
+}
+function loadState(){try{return JSON.parse(localStorage.getItem(KEY))||{projects:[],entries:[]}}catch{return{projects:[],entries:[]}}}
+function saveState(){
+try{localStorage.setItem(KEY,JSON.stringify(state));$("last-update").textContent=new Date().toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});return true}
+catch(err){console.error(err);toast("Browser storage is full or unavailable. Export a backup and remove unused data.");return false}
+}
 function esc(v=""){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function money(v){return "$"+Number(v||0).toLocaleString("en-US",{maximumFractionDigits:0})}
 function date(v){return v?new Date(v+"T00:00:00").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}):"—"}
@@ -101,11 +139,18 @@ function printDashboard(){document.body.classList.add("print-dashboard");const d
 function renderDeadlineAlerts(){
 const today=new Date();today.setHours(0,0,0,0);const soon=new Date(today);soon.setDate(soon.getDate()+7);
 const open=state.entries.filter(e=>(e.type==="lowlight"||e.type==="help")&&(e.status||"Open")!=="Closed");
-const late=open.filter(e=>e.neededFrom&&new Date(e.neededFrom+"T00:00:00")<today);
-const due=open.filter(e=>e.neededFrom&&new Date(e.neededFrom+"T00:00:00")>=today&&new Date(e.neededFrom+"T00:00:00")<=soon);
-const items=[...late.slice(0,3),...due.slice(0,3)];
-$("deadline-alert-count").textContent=late.length+" overdue · "+due.length+" due in 7 days";
-$("deadline-alert-list").innerHTML=items.length?items.map(e=>{const p=state.projects.find(x=>x.id===e.projectId);const isLate=e.neededFrom&&new Date(e.neededFrom+"T00:00:00")<today;return '<div class="deadline-alert-item"><span class="'+(isLate?"late":"soon")+'">'+(isLate?"OVERDUE":"DUE SOON")+'</span><strong>'+esc(p?.code||"Project")+'</strong><span>'+esc(e.summary||"Open action")+'</span><small>'+date(e.neededFrom)+'</small></div>'}).join(""):'<div class="deadline-clear">No overdue actions or deadlines within the next 7 days.</div>';
+const lateActions=open.filter(e=>e.neededFrom&&new Date(e.neededFrom+"T00:00:00")<today);
+const dueActions=open.filter(e=>e.neededFrom&&new Date(e.neededFrom+"T00:00:00")>=today&&new Date(e.neededFrom+"T00:00:00")<=soon);
+const activeProjects=state.projects.filter(p=>p.status!=="Completed"&&p.endDate);
+const lateProjects=activeProjects.filter(p=>new Date(p.endDate+"T00:00:00")<today);
+const dueProjects=activeProjects.filter(p=>new Date(p.endDate+"T00:00:00")>=today&&new Date(p.endDate+"T00:00:00")<=soon);
+const items=[...lateActions.slice(0,3).map(e=>({kind:"action",record:e,late:true})),...lateProjects.slice(0,3).map(p=>({kind:"project",record:p,late:true})),...dueActions.slice(0,3).map(e=>({kind:"action",record:e,late:false})),...dueProjects.slice(0,3).map(p=>({kind:"project",record:p,late:false}))];
+const lateTotal=lateActions.length+lateProjects.length,dueTotal=dueActions.length+dueProjects.length;
+$("deadline-alert-count").textContent=lateTotal+" overdue · "+dueTotal+" due in 7 days";
+$("deadline-alert-list").innerHTML=items.length?items.map(item=>{
+const r=item.record,p=item.kind==="project"?r:state.projects.find(x=>x.id===r.projectId),label=item.kind==="project"?"PROJECT":"ACTION",summary=item.kind==="project"?(r.title||"Project target"):r.summary||"Open action",due=item.kind==="project"?r.endDate:r.neededFrom;
+return '<div class="deadline-alert-item"><span class="'+(item.late?"late":"soon")+'">'+(item.late?"OVERDUE":"DUE SOON")+'</span><strong>'+esc(p?.code||"Project")+'</strong><span><b class="deadline-kind">'+label+'</b> · '+esc(summary)+'</span><small>'+date(due)+'</small></div>'
+}).join(""):'<div class="deadline-clear">No overdue actions or project targets within the next 7 days.</div>';
 $("deadline-alert").classList.toggle("has-alerts",items.length>0);
 }
 function reportKey(e){return e.reportId||[e.projectId,e.createdAt,e.reportDate,e.week,e.fileName].join("|")}
